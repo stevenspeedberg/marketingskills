@@ -1,0 +1,2441 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Traitstack turns a ZIP of layered PNG traits into a full NFT collection: unique tokens rendered at source resolution, with metadata. Runs in your browser.">
+<title>Traitstack</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&amp;family=JetBrains+Mono:wght@400;500;700&amp;display=swap">
+<style>
+:root{
+  /* Layout: a light table. The layer stack runs front to back on the left, a pinned proof with crop marks sits on the right, and the printed sheet of tokens follows below. */
+  --ground:#ECEEF3; --surface:#FFFFFF; --sunk:#F3F4F8; --ink:#0C1020; --ink-2:#3A4259; --muted:#5C667E; --line:#D3D7E1; --rule:#0C1020;
+  --accent:#D4006A; --on-accent:#FFFFFF; --accent-soft:#FBE4EF;
+  --cyan:#00A3E0; --yellow:#FFCB05;
+  --ok:#0B7A4B; --warn:#9A5200; --warn-soft:#FFF0D2; --bad:#BF261C; --bad-soft:#FDE7E4;
+  --chk-a:#ECEEF2; --chk-b:#D6DAE3; --veil:rgba(8,10,20,.62);
+  --f-display:"Archivo","Arial Narrow",system-ui,sans-serif;
+  --f-body:"Archivo",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --ground:#0A0D15; --surface:#121723; --sunk:#0D111B; --ink:#EEF1F8; --ink-2:#BCC4D6; --muted:#8C95AB; --line:#2A3145; --rule:#7A849C;
+    --accent:#FF5CAB; --on-accent:#23000F; --accent-soft:#37102A;
+    --cyan:#29B8F0; --yellow:#FFD633;
+    --ok:#4CCB8D; --warn:#F0B354; --warn-soft:#33260B; --bad:#FF8073; --bad-soft:#3A1512;
+    --chk-a:#8A92A4; --chk-b:#7A8294; --veil:rgba(0,0,0,.7);
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --ground:#0A0D15; --surface:#121723; --sunk:#0D111B; --ink:#EEF1F8; --ink-2:#BCC4D6; --muted:#8C95AB; --line:#2A3145; --rule:#7A849C;
+  --accent:#FF5CAB; --on-accent:#23000F; --accent-soft:#37102A;
+  --cyan:#29B8F0; --yellow:#FFD633;
+  --ok:#4CCB8D; --warn:#F0B354; --warn-soft:#33260B; --bad:#FF8073; --bad-soft:#3A1512;
+  --chk-a:#8A92A4; --chk-b:#7A8294; --veil:rgba(0,0,0,.7);
+  color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--ground);color:var(--ink);font:400 14px/1.45 var(--f-body);-webkit-font-smoothing:antialiased}
+img,canvas{max-width:100%}
+button,input,select,textarea{font:inherit;color:inherit;border-radius:0}
+h1,h2,h3,h4,p,ul,ol,dl,dd{margin:0}
+ul,ol{padding:0;list-style:none}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.wrap{max-width:1360px;margin-inline:auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 64px}
+.mono{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+.ic{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:square;stroke-linejoin:miter;flex:none}
+.ic.fill{fill:currentColor;stroke:none}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:9px 14px;border:1px solid var(--rule);background:var(--surface);color:var(--ink);font:600 13px/1.1 var(--f-body);cursor:pointer;white-space:nowrap;text-decoration:none}
+.btn:hover{background:var(--sunk)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn.dark{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+.btn.dark:hover{background:var(--ink-2);border-color:var(--ink-2)}
+.btn.go{background:var(--accent);border-color:var(--accent);color:var(--on-accent);font-weight:700;padding:12px 20px;font-size:15px}
+.btn.go:hover{filter:brightness(1.08)}
+.btn.sm{padding:6px 10px;font-size:12px}
+.btn.icon{padding:0;width:28px;height:28px}
+.link{background:none;border:0;padding:0;color:inherit;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px;cursor:pointer;font:inherit}
+.link:hover{color:var(--accent)}
+
+/* top bar */
+.top{display:flex;align-items:center;gap:10px 20px;flex-wrap:wrap;padding-block:14px;border-bottom:1px solid var(--rule)}
+.brand{display:flex;align-items:center;gap:10px;font:800 21px/1 var(--f-display);font-stretch:125%;letter-spacing:-.01em}
+.bars{display:inline-grid;grid-template-columns:repeat(4,8px);height:20px}
+.bars i:nth-child(1){background:var(--cyan)}.bars i:nth-child(2){background:var(--accent)}.bars i:nth-child(3){background:var(--yellow)}.bars i:nth-child(4){background:var(--ink)}
+.top .note{font:500 11px/1.35 var(--f-mono);letter-spacing:.04em;text-transform:uppercase;color:var(--ink-2)}
+.topbtns{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+
+/* hero */
+.hero{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:28px 48px;align-items:center;padding-block:40px 28px}
+.hero h1{font:800 clamp(30px,4.5vw,58px)/1.02 var(--f-display);font-stretch:116%;letter-spacing:-.028em;text-wrap:balance}
+.hero .sub{margin-top:18px;max-width:60ch;font-size:16px;line-height:1.55;color:var(--ink-2)}
+.crop{--m:11px;--c:var(--rule);padding:16px;background:
+  linear-gradient(var(--c),var(--c)) left 0 top 16px/var(--m) 1px no-repeat,
+  linear-gradient(var(--c),var(--c)) left 16px top 0/1px var(--m) no-repeat,
+  linear-gradient(var(--c),var(--c)) right 0 top 16px/var(--m) 1px no-repeat,
+  linear-gradient(var(--c),var(--c)) right 16px top 0/1px var(--m) no-repeat,
+  linear-gradient(var(--c),var(--c)) left 0 bottom 16px/var(--m) 1px no-repeat,
+  linear-gradient(var(--c),var(--c)) left 16px bottom 0/1px var(--m) no-repeat,
+  linear-gradient(var(--c),var(--c)) right 0 bottom 16px/var(--m) 1px no-repeat,
+  linear-gradient(var(--c),var(--c)) right 16px bottom 0/1px var(--m) no-repeat}
+.drop{display:grid;gap:12px;justify-items:start;padding:26px 24px;background:var(--surface);border:1px dashed var(--rule)}
+.drop h2{font:800 22px/1.1 var(--f-display);font-stretch:112%;letter-spacing:-.01em}
+.drop p{color:var(--ink-2)}
+.drop .hint{font-size:12.5px;color:var(--muted)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.dstatus{display:grid;gap:6px;width:100%;font:500 12px/1.3 var(--f-mono)}
+.bar{height:6px;background:var(--sunk);border:1px solid var(--line);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--accent)}
+.proofs{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--rule)}
+.proofs li{padding:14px 20px 4px 0}
+.proofs li+li{padding-left:20px;border-left:1px solid var(--line)}
+.proofs h3{font:700 14px/1.25 var(--f-body);margin-bottom:4px}
+.proofs p{font-size:13px;color:var(--ink-2)}
+.hero.compact{grid-template-columns:minmax(0,1fr);padding-block:16px 12px}
+.hero.compact .pitch,.hero.compact .proofs{display:none}
+.hero.compact .crop{padding:0;background:none}
+.hero.compact .drop{grid-template-columns:auto minmax(0,1fr) auto;align-items:center;padding:12px 16px;gap:8px 18px}
+.hero.compact .drop h2{font-size:16px}
+.hero.compact .drop .hint{display:none}
+.hero.compact .dstatus{grid-column:1/-1}
+
+/* panels */
+.panel{background:var(--surface);border:1px solid var(--rule)}
+.phead{display:flex;align-items:center;gap:8px 16px;flex-wrap:wrap;padding:13px 16px;border-bottom:1px solid var(--rule)}
+.phead h2{display:flex;align-items:center;gap:10px;font:800 18px/1.1 var(--f-display);font-stretch:112%;letter-spacing:-.01em}
+.step{font:700 11px/1 var(--f-mono);border:1px solid var(--rule);padding:4px 6px}
+.phead p{color:var(--muted);font-size:13px;min-width:0}
+.phead .end{margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.note-row{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;padding:9px 16px;border-bottom:1px solid var(--line);font-size:13px}
+.note-row.sample{background:var(--accent-soft)}
+.note-row.warn{background:var(--warn-soft)}
+.tag{font:700 10px/1 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;padding:4px 6px;border:1px solid currentColor;white-space:nowrap}
+.note-row.sample .tag{color:var(--accent)} .note-row.warn .tag{color:var(--warn)}
+.note-row .tag{color:var(--ink-2)}
+.note-row>span:not(.tag){flex:1;min-width:0}
+
+.studio{display:grid;grid-template-columns:minmax(0,1fr) 372px;gap:20px;align-items:start}
+.side{position:sticky;top:calc(12px + env(safe-area-inset-top,0px))}
+
+/* layers */
+.layer{border-bottom:1px solid var(--rule);position:relative}
+.layer:last-child{border-bottom:0}
+.lhead{display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;align-items:center;gap:6px 8px;padding:9px 16px 9px 8px;background:var(--sunk)}
+.grip{cursor:grab;color:var(--muted);display:grid;place-items:center;width:22px;height:28px}
+.grip:active{cursor:grabbing}
+.z{font:700 11px/1 var(--f-mono);color:var(--muted);min-width:18px;text-align:right}
+.lname{font:700 15px/1.2 var(--f-body);border:1px solid transparent;background:transparent;padding:4px 6px;min-width:0;width:100%;text-overflow:ellipsis}
+.lname:hover{border-color:var(--line)} .lname:focus{background:var(--surface);border-color:var(--rule)}
+.lbtns{display:flex;align-items:center;gap:4px}
+.ztag{font:700 10px/1 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-right:6px}
+.lmeta{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;padding-left:56px;font-size:12.5px;color:var(--ink-2)}
+.lmeta input[type=number],.ghead input[type=number]{width:56px;padding:3px 5px;border:1px solid var(--line);background:var(--surface);font:500 12px/1.2 var(--f-mono)}
+.lmeta input[type=text]{width:130px;padding:3px 6px;border:1px solid var(--line);background:var(--surface);font-size:12.5px}
+.lacts{display:flex;flex-wrap:wrap;gap:4px 14px;margin-left:auto}
+.layer.closed .lmeta,.layer.closed .lbody{display:none}
+.layer.closed .tog .ic{transform:rotate(-90deg)}
+.lbody{padding:12px 16px 16px}
+.ghead{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin:6px 0 10px;padding-bottom:6px;border-bottom:1px dashed var(--line);font-size:12.5px;color:var(--ink-2)}
+.ghead:not(:first-child){margin-top:18px}
+.gname{font:700 13px/1.2 var(--f-body);border:1px solid transparent;background:transparent;padding:3px 5px;width:150px;max-width:100%}
+.gname:hover{border-color:var(--line)} .gname:focus{background:var(--surface);border-color:var(--rule)}
+.traits{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:14px 12px}
+.empty{color:var(--muted);font-size:13px;padding:14px;border:1px dashed var(--line);text-align:center}
+.trait{position:relative;display:grid;gap:4px;min-width:0;align-content:start}
+.tthumb{display:block;width:100%;aspect-ratio:1;padding:0;border:1px solid var(--line);cursor:pointer;overflow:hidden;background:conic-gradient(var(--chk-b) 25%,var(--chk-a) 0 50%,var(--chk-b) 0 75%,var(--chk-a) 0) 0 0/14px 14px}
+.tthumb img{display:block;width:100%;height:100%;object-fit:contain}
+.tthumb:hover{border-color:var(--ink-2)}
+.trait.inproof .tthumb{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.trait.sel .tthumb{outline:2px solid var(--accent);outline-offset:1px}
+.trait.bad .tthumb{background:var(--bad-soft);border-color:var(--bad)}
+.trait.off .tthumb img{opacity:.35}
+.tsel{position:absolute;top:5px;left:5px;width:16px;height:16px;margin:0;accent-color:var(--accent);cursor:pointer}
+.tflag{position:absolute;top:5px;right:5px;font:700 9px/1 var(--f-mono);background:var(--warn-soft);color:var(--warn);border:1px solid var(--warn);padding:2px 3px}
+.tname{width:100%;min-width:0;border:1px solid transparent;background:transparent;padding:2px 3px;font-size:12px;font-weight:600;text-overflow:ellipsis}
+.tname:hover{border-color:var(--line)} .tname:focus{background:var(--surface);border-color:var(--rule)}
+.trar{display:flex;align-items:center;gap:6px;font:500 11px/1 var(--f-mono);color:var(--muted);padding-left:3px}
+.tw{width:46px;padding:3px 4px;border:1px solid var(--line);background:var(--surface);font:500 11px/1.2 var(--f-mono)}
+.unsorted .lhead{background:var(--warn-soft);grid-template-columns:auto minmax(0,1fr)}
+.unsorted .lmeta{padding-left:0}
+.unsorted .trar{display:none}
+.unsorted .static{font-weight:700;font-size:15px}
+body.px .tthumb img,body.px canvas.art{image-rendering:pixelated}
+.layer.drop-into{outline:2px solid var(--accent);outline-offset:-2px}
+.layer.drop-before::before,.layer.drop-after::after{content:"";position:absolute;left:0;right:0;height:3px;background:var(--accent);z-index:2}
+.layer.drop-before::before{top:-2px}.layer.drop-after::after{bottom:-2px}
+
+/* rules */
+.rules{border-top:1px solid var(--rule);padding:14px 16px 16px;display:grid;gap:10px}
+.rules h3{font:700 14px/1.2 var(--f-body)}
+.rules p{color:var(--muted);font-size:13px}
+.rule{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:13px}
+.rule select{min-width:0;max-width:260px;padding:6px 8px;border:1px solid var(--line);background:var(--surface)}
+.rule .nv{font:700 10px/1 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+
+/* proof */
+.stagewrap{padding:4px}
+#proofStage{display:grid;place-items:center}
+canvas.art{display:block;background:conic-gradient(var(--chk-b) 25%,var(--chk-a) 0 50%,var(--chk-b) 0 75%,var(--chk-a) 0) 0 0/16px 16px}
+#proof{width:100%;height:auto;border:1px solid var(--line)}
+.proofempty{padding:8px 16px 14px;color:var(--muted);font-size:13px}
+.picks{padding:0 16px 10px;font-size:12.5px;max-height:min(34vh,300px);overflow:auto}
+.picks li{display:flex;justify-content:space-between;gap:12px;padding:5px 0;border-top:1px solid var(--line)}
+.picks .k{font:500 10.5px/1.6 var(--f-mono);text-transform:uppercase;letter-spacing:.05em;color:var(--muted);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.picks .v{font-weight:600;text-align:right;min-width:0;overflow-wrap:anywhere}
+.picks .none{color:var(--muted);font-weight:400}
+
+/* settings */
+.form{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:16px 20px;padding:18px 16px}
+.field{display:grid;gap:6px;align-content:start;min-width:0}
+.field label,.field .lab{font:600 12px/1.25 var(--f-body)}
+.field small{color:var(--muted);font-size:12px;line-height:1.4}
+.field input,.field select,.field textarea{width:100%;min-width:0;padding:8px 10px;border:1px solid var(--line);background:var(--surface)}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--rule)}
+.field textarea{resize:vertical;min-height:38px}
+.inline{display:flex;align-items:center;gap:8px}
+.inline .suffix{font:500 12px/1 var(--f-mono);color:var(--muted);white-space:nowrap}
+.c2{grid-column:span 2}.c3{grid-column:span 3}.c4{grid-column:span 4}.c5{grid-column:span 5}.c6{grid-column:span 6}.c12{grid-column:1/-1}
+.gen{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;padding-top:14px;border-top:1px solid var(--line)}
+.gen .combos{color:var(--ink-2);font-size:13px}
+.msg{padding:9px 12px;font-size:13px;border:1px solid var(--bad);background:var(--bad-soft);color:var(--ink)}
+.msg.warn{border-color:var(--warn);background:var(--warn-soft)}
+.gen .msg{flex-basis:100%}
+
+/* results */
+.section{margin-top:20px}
+.export{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;padding:14px 16px;border-bottom:1px solid var(--line)}
+.export .est{color:var(--muted);font-size:12.5px;margin-left:6px}
+.progress{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 14px;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line);font:500 12px/1.3 var(--f-mono)}
+.progress .bar{grid-column:1/-1}
+.ready{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:11px 16px;border-bottom:1px solid var(--line);font-size:13px}
+.ready.ok{background:color-mix(in srgb,var(--ok) 10%,var(--surface))}
+.ready.err{background:var(--bad-soft)}
+.gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(124px,1fr));gap:12px;padding:16px}
+.tok{display:grid;gap:5px;padding:0;border:0;background:none;cursor:pointer;text-align:left;min-width:0}
+.tok canvas{width:100%;height:auto;border:1px solid var(--line)}
+.tok:hover canvas{border-color:var(--ink)}
+.tok span{font:500 11px/1 var(--f-mono);color:var(--ink-2)}
+.pager{display:flex;align-items:center;justify-content:center;gap:10px;padding:2px 16px 16px;font:500 12px/1 var(--f-mono)}
+.rarity{border-top:1px solid var(--rule);padding:16px;display:grid;gap:14px}
+.rarity>h3{font:800 15px/1.2 var(--f-display);font-stretch:110%}
+.rgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:18px 28px;align-items:start}
+.rtable{width:100%;border-collapse:collapse;font-size:12.5px}
+.rtable caption{text-align:left;font:700 12px/1.2 var(--f-mono);letter-spacing:.05em;text-transform:uppercase;padding-bottom:6px;border-bottom:1px solid var(--rule)}
+.rtable td{padding:4px 0;border-bottom:1px solid var(--line);vertical-align:middle}
+.rtable td.n{font:500 11.5px/1.2 var(--f-mono);text-align:right;padding-left:10px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.rtable td.t{min-width:0;overflow-wrap:anywhere}
+.rtable .mini{display:block;height:3px;background:var(--line);margin-top:3px}
+.rtable .mini i{display:block;height:100%;background:var(--ink)}
+.rtable .none td.t{color:var(--muted)}
+
+/* guide */
+.guide{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 48px;margin-top:36px;padding-top:24px;border-top:1px solid var(--rule)}
+.guide h2{font:800 20px/1.15 var(--f-display);font-stretch:112%;letter-spacing:-.01em;margin-bottom:10px}
+.guide p{color:var(--ink-2);max-width:62ch}
+.guide p+p{margin-top:8px}
+.tree{overflow-x:auto;margin:12px 0;padding:12px 14px;background:var(--surface);border:1px solid var(--line);font:400 12.5px/1.6 var(--f-mono);color:var(--ink)}
+.guide li{position:relative;padding-left:16px;margin-top:6px;color:var(--ink-2);max-width:62ch}
+.guide li::before{content:"";position:absolute;left:0;top:.62em;width:7px;height:1px;background:var(--rule)}
+.guide code{font:500 12.5px/1 var(--f-mono);background:var(--surface);border:1px solid var(--line);padding:1px 4px}
+
+/* floating bits */
+.selbar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:30;display:flex;align-items:center;gap:8px 10px;flex-wrap:wrap;padding:10px 12px;background:var(--ink);color:var(--surface);max-width:calc(100vw - 32px);font-size:13px;box-shadow:0 6px 24px var(--veil)}
+.selbar select,.selbar input{padding:6px 8px;border:1px solid var(--surface);background:var(--ink);color:var(--surface);font-size:13px}
+.selbar input{width:64px;font-family:var(--f-mono)}
+.selbar .btn{background:var(--ink);color:var(--surface);border-color:var(--surface)}
+.selbar .btn:hover{background:var(--ink-2)}
+.selbar b{font-family:var(--f-mono);font-weight:700}
+.veil{position:fixed;inset:0;z-index:40;pointer-events:none;border:3px solid var(--accent);display:none;justify-content:center;align-items:flex-start}
+.veil span{margin-top:calc(12px + env(safe-area-inset-top,0px));background:var(--accent);color:var(--on-accent);padding:8px 14px;font-weight:700}
+body.dragging .veil{display:flex}
+.toasts{position:fixed;left:max(16px,env(safe-area-inset-left,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:50;display:grid;gap:8px;max-width:min(440px,calc(100vw - 32px))}
+.toast{display:flex;gap:12px;align-items:flex-start;padding:10px 12px;background:var(--surface);border:1px solid var(--rule);box-shadow:0 6px 24px var(--veil);font-size:13px}
+.toast.err{border-color:var(--bad);background:var(--bad-soft)}
+.toast span{min-width:0;overflow-wrap:anywhere;flex:1}
+.tclose{background:none;border:0;padding:2px;cursor:pointer;color:var(--muted);display:grid}
+.tdlg{border:1px solid var(--rule);padding:0;background:var(--surface);color:var(--ink);width:min(900px,calc(100vw - 32px));max-height:calc(100vh - 32px);overflow:auto}
+.tdlg::backdrop{background:var(--veil)}
+.tdlg-in{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}
+.tdlg .stagewrap{border-right:1px solid var(--line);display:grid;place-items:center;padding:16px}
+.tdlg canvas{width:100%;height:auto;border:1px solid var(--line)}
+.tinfo{padding:18px;display:grid;gap:14px;align-content:start;min-width:0}
+.tinfo h3{font:800 20px/1.15 var(--f-display);font-stretch:112%;overflow-wrap:anywhere}
+.tinfo dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 14px;font-size:13px}
+.tinfo dt{font:500 10.5px/1.7 var(--f-mono);text-transform:uppercase;letter-spacing:.05em;color:var(--muted);padding:5px 0;border-top:1px solid var(--line)}
+.tinfo dd{font-weight:600;padding:5px 0;border-top:1px solid var(--line);text-align:right;overflow-wrap:anywhere}
+
+@media (max-width:1040px){
+  .studio{grid-template-columns:minmax(0,1fr)}
+  .side{position:static;order:-1}
+  #proofStage canvas{max-width:420px}
+  .c2,.c3{grid-column:span 6}.c4,.c5{grid-column:span 6}
+}
+@media (max-width:860px){
+  .hero{grid-template-columns:minmax(0,1fr);padding-block:28px 22px}
+  .proofs{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .proofs li:nth-child(3){padding-left:0;border-left:0}
+  .proofs li:nth-child(n+3){border-top:1px solid var(--line)}
+  .guide{grid-template-columns:minmax(0,1fr)}
+  .tdlg-in{grid-template-columns:minmax(0,1fr)}
+  .tdlg .stagewrap{border-right:0;border-bottom:1px solid var(--line)}
+}
+@media (max-width:560px){
+  .top .note{order:3;flex-basis:100%}
+  .proofs{grid-template-columns:minmax(0,1fr)}
+  .proofs li,.proofs li+li{padding:12px 0 4px;border-left:0}
+  .proofs li+li{border-top:1px solid var(--line)}
+  .c2,.c3,.c4,.c5,.c6{grid-column:1/-1}
+  .lmeta{padding-left:0}
+  .lacts{margin-left:0}
+  .hero.compact .drop{grid-template-columns:minmax(0,1fr)}
+  .traits{grid-template-columns:repeat(auto-fill,minmax(86px,1fr))}
+}
+@media (prefers-reduced-motion:no-preference){
+  .bar i{transition:width .2s linear}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand"><span class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Traitstack</div>
+    <p class="note">Runs in your browser. Your art is never uploaded.</p>
+    <div class="topbtns">
+      <button class="btn sm" id="btnSample" type="button">Load sample art</button>
+      <button class="btn sm" id="btnReset" type="button">Start over</button>
+    </div>
+  </header>
+
+  <section class="hero" id="hero" aria-label="Import">
+    <div class="pitch">
+      <h1>Turn a ZIP of PNG layers into a full NFT collection.</h1>
+      <p class="sub">Traitstack reads your folders as trait layers, stacks them in the order you set, and renders every token at the resolution you drew it. Each token is unique and comes with its own metadata file.</p>
+    </div>
+    <div class="crop">
+      <div class="drop" id="drop">
+        <h2>Drop your ZIP here</h2>
+        <p>Folders and loose PNG files work too. Everything is processed on this device.</p>
+        <div class="row">
+          <button class="btn dark" id="pickFiles" type="button">Choose ZIP or PNGs</button>
+          <button class="btn" id="pickFolder" type="button">Choose a folder</button>
+        </div>
+        <div class="dstatus" id="dstatus" hidden><div class="bar"><i id="dbar"></i></div><span id="dtext" role="status"></span></div>
+        <p class="hint"><button class="link" id="sampleZip" type="button">Download the sample ZIP</button> to see the folder layout.</p>
+      </div>
+    </div>
+    <ul class="proofs">
+      <li><h3>Sorted by folder name</h3><p>Each folder becomes a layer. Number the folders and they stack in that order, lowest at the back.</p></li>
+      <li><h3>Sharp at full size</h3><p>Tokens render 1:1 from your source files and save as lossless PNG. Pixel art scales up with hard edges.</p></li>
+      <li><h3>Rarity you can read</h3><p>Give each trait a weight and see the share of tokens it will get before you generate.</p></li>
+      <li><h3>Metadata included</h3><p>Every token gets a JSON file in the OpenSea metadata format, and the set comes with a rarity report.</p></li>
+    </ul>
+  </section>
+
+  <main class="studio">
+    <section class="panel" aria-labelledby="hLayers">
+      <header class="phead">
+        <h2 id="hLayers"><span class="step">1</span>Layers</h2>
+        <p id="layersInfo"></p>
+        <div class="end"><button class="btn sm" id="foldAll" type="button">Collapse all</button><button class="btn sm" id="addLayer" type="button">Add layer</button></div>
+      </header>
+      <div class="note-row sample" id="sampleNote" hidden><span class="tag">Sample art</span><span>This set is here to show how it works. Drop your own ZIP and it replaces the sample.</span></div>
+      <div id="importNotes"></div>
+      <div class="note-row warn" id="mismatch" hidden></div>
+      <div class="note-row" id="orderNote"><span>The top of this list is the front of the image. Drag a layer by its handle, or use the arrows, to restack. Collapse all makes that quicker.</span></div>
+      <div id="layersBody"></div>
+      <div class="rules" id="rules">
+        <h3>Rules</h3>
+        <p>Keep traits apart. A token never gets both sides of a rule.</p>
+        <div id="ruleList"></div>
+        <div><button class="btn sm" id="addRule" type="button">Add rule</button></div>
+      </div>
+    </section>
+
+    <aside class="side">
+      <section class="panel" aria-labelledby="hProof">
+        <header class="phead">
+          <h2 id="hProof">Preview</h2>
+          <div class="end"><button class="btn sm" id="shuffle" type="button">Shuffle</button></div>
+        </header>
+        <div class="stagewrap"><div class="crop" id="proofStage"><canvas id="proof" class="art" width="16" height="16"></canvas></div></div>
+        <p class="proofempty" id="proofEmpty" hidden>Add PNGs to a layer to see them stacked here.</p>
+        <ul class="picks" id="picks"></ul>
+      </section>
+    </aside>
+  </main>
+
+  <section class="panel section" aria-labelledby="hSet">
+    <header class="phead"><h2 id="hSet"><span class="step">2</span>Collection</h2><p>Name it, pick a size, then generate.</p></header>
+    <form class="form" id="setForm" autocomplete="off">
+      <div class="field c4"><label for="setName">Collection name</label><input id="setName" type="text" maxlength="80"><small>Tokens are named like <span id="nameEg"></span>.</small></div>
+      <div class="field c2"><label for="setSize">Number of tokens</label><input id="setSize" type="number" min="1" max="1000000" step="1" inputmode="numeric"></div>
+      <div class="field c3"><label for="setOutW">Image width</label><div class="inline"><input id="setOutW" type="number" min="1" max="8192" step="1" inputmode="numeric"><span class="suffix" id="setOutH"></span></div></div>
+      <div class="field c3"><label for="setScale">Scaling</label><select id="setScale"><option value="smooth">Smooth</option><option value="pixel">Sharp pixels (nearest neighbour)</option></select></div>
+      <div class="field c12"><small id="scaleNote"></small></div>
+      <div class="field c6"><label for="setDesc">Description</label><textarea id="setDesc" rows="2" maxlength="1000"></textarea><small>Written into every metadata file.</small></div>
+      <div class="field c6"><label for="setBase">Image link prefix</label><input id="setBase" type="text" spellcheck="false"><small>Paste your IPFS images folder here once you have it. You can download the metadata again without re-rendering.</small></div>
+      <div class="field c3"><label for="setStart">First token number</label><input id="setStart" type="number" min="0" step="1" inputmode="numeric"></div>
+      <div class="field c5"><label for="setSeed">Seed</label><div class="inline"><input id="setSeed" type="text" spellcheck="false" maxlength="64"><button class="btn sm" id="seedNew" type="button">New seed</button></div><small>The same art, order and seed always give the same collection.</small></div>
+      <div class="gen">
+        <button class="btn go" id="btnGenerate" type="submit">Generate</button>
+        <span class="combos" id="combos"></span>
+        <div class="msg" id="genMsg" role="alert" hidden></div>
+      </div>
+    </form>
+  </section>
+
+  <section class="panel section" id="results" aria-labelledby="hRes" hidden>
+    <header class="phead"><h2 id="hRes"><span class="step">3</span>Your collection</h2><p id="resSummary"></p></header>
+    <div class="note-row warn" id="staleNote" hidden><span class="tag">Out of date</span><span>Layers changed since you generated.</span><button class="link" id="regen" type="button">Generate again</button></div>
+    <div class="export">
+      <button class="btn dark" id="dlZip" type="button">Download collection (.zip)</button>
+      <button class="btn" id="dlFolder" type="button" hidden>Save to a folder</button>
+      <button class="btn" id="dlMeta" type="button">Metadata only (.zip)</button>
+      <span class="est" id="exportNote"></span>
+    </div>
+    <div class="progress" id="prog" hidden><div class="bar"><i id="progBar"></i></div><span id="progText" role="status"></span><button class="btn sm" id="progCancel" type="button">Cancel</button></div>
+    <div class="ready" id="ready" hidden></div>
+    <div class="gallery" id="gallery"></div>
+    <nav class="pager" id="pager" aria-label="Collection pages"></nav>
+    <div class="rarity"><h3>Rarity in this collection</h3><div class="rgrid" id="rarity"></div></div>
+  </section>
+
+  <section class="guide" aria-label="Guide">
+    <div>
+      <h2>How to pack your ZIP</h2>
+      <p>Put each trait's PNGs in a folder named after its layer. Export every PNG at the same canvas size with a transparent background, so the layers line up when stacked.</p>
+      <pre class="tree">my-collection.zip
+├── 1 Background/
+├── 2 Body Alien/        one body per token:
+├── 2 Body Human/        these two merge
+├── 5 Eyes/
+│   ├── round.png
+│   └── laser#2.png      weight 2
+├── 8 Hair (no hats)/    never used with Hats
+├── 8 Hair (hats yes)/
+└── 9 Hats/</pre>
+      <ul>
+        <li>Numbers at the start of folder names set the stacking order. The lowest number sits at the back.</li>
+        <li>Folders that share a name and differ only in brackets, like <code>Hair (no hats)</code> and <code>Hair (hats yes)</code>, become one layer with two groups. A group called <code>no hats</code> gets a rule that keeps it away from the Hats layer.</li>
+        <li>End a file name with <code>#5</code> to give that trait a weight of 5. It then shows up five times as often as a trait with weight 1.</li>
+        <li>Empty folders are kept as empty layers, ready for the art you add later.</li>
+      </ul>
+    </div>
+    <div>
+      <h2>What you download</h2>
+      <pre class="tree">my-collection.zip
+├── images/1.png … 100.png
+├── metadata/1.json … 100.json
+├── metadata/_metadata.json
+├── rarity.csv
+└── collection.json</pre>
+      <p>Upload the images folder to IPFS, paste its link into Image link prefix, and download the metadata again. Only the JSON is rebuilt, so it takes a second.</p>
+      <p>The JSON files follow the OpenSea metadata standard: name, description, image and a list of attributes. <code>collection.json</code> records the layers, weights, rules and seed so the same set can be rebuilt.</p>
+    </div>
+  </section>
+</div>
+
+<div class="selbar" id="selbar" hidden>
+  <span><b id="selCount">0</b> selected</span>
+  <label class="row">Move to <select id="selMove"></select></label>
+  <label class="row">Weight <input id="selWeight" type="number" min="0" step="1" inputmode="decimal"></label>
+  <button class="btn sm" id="selWeightSet" type="button">Set</button>
+  <button class="btn sm" id="selDelete" type="button">Delete</button>
+  <button class="btn sm" id="selClear" type="button">Clear</button>
+</div>
+<div class="veil" aria-hidden="true"><span id="veilText">Drop to import</span></div>
+<div class="toasts" id="toasts" aria-live="polite"></div>
+<dialog class="tdlg" id="tokenDlg" aria-labelledby="tokenTitle">
+  <div class="tdlg-in">
+    <div class="stagewrap"><canvas id="tokenCanvas" class="art" width="16" height="16"></canvas></div>
+    <div class="tinfo">
+      <h3 id="tokenTitle"></h3>
+      <dl id="tokenAttrs"></dl>
+      <div class="row">
+        <button class="btn sm" id="tokPrev" type="button">Previous</button>
+        <button class="btn sm" id="tokNext" type="button">Next</button>
+        <button class="btn sm" id="tokReroll" type="button">Reroll this token</button>
+        <button class="btn sm dark" id="tokClose" type="button">Close</button>
+      </div>
+    </div>
+  </div>
+</dialog>
+<input type="file" id="fileInput" accept=".zip,.png,application/zip,image/png" multiple hidden>
+<input type="file" id="dirInput" webkitdirectory multiple hidden>
+<input type="file" id="layerInput" accept=".png,image/png" multiple hidden>
+<script>
+(() => {
+'use strict';
+
+/* ================= helpers ================= */
+const $ = id => document.getElementById(id);
+const nf = new Intl.NumberFormat('en-US');
+const fmt = n => nf.format(n);
+const clamp = (n, a, b) => Math.min(b, Math.max(a, n));
+const natCmp = new Intl.Collator('en', {numeric: true, sensitivity: 'base'}).compare;
+let _uid = 0;
+const uid = () => ++_uid;
+const squash = s => String(s).toLowerCase().replace(/[_\-.\s]+/g, ' ').trim();
+const tidy = s => { s = String(s).replace(/_+/g, ' ').replace(/\s+/g, ' ').trim(); return s && s === s.toLowerCase() ? s[0].toUpperCase() + s.slice(1) : s; };
+const cap = s => (s ? s[0].toUpperCase() + s.slice(1) : s);
+const singular = s => s.replace(/s$/, '');
+const count = (n, one, many) => `${fmt(n)} ${n === 1 ? one : (many || one + 's')}`;
+const framed = (() => { try { return window.self !== window.top; } catch (e) { return true; } })();
+
+function fmtBytes(b) {
+  if (b < 1024) return b + ' B';
+  const u = ['KB', 'MB', 'GB', 'TB']; let i = -1;
+  do { b /= 1024; i++; } while (b >= 1024 && i < u.length - 1);
+  return (b >= 100 ? b.toFixed(0) : b >= 10 ? b.toFixed(1) : b.toFixed(2)) + ' ' + u[i];
+}
+function fmtPct(p) {
+  const v = p * 100;
+  if (!(v > 0)) return '0%';
+  if (v >= 99.95) return '100%';
+  if (v >= 10) return v.toFixed(1).replace(/\.0$/, '') + '%';
+  if (v >= 0.1) return v.toFixed(1) + '%';
+  if (v >= 0.01) return v.toFixed(2) + '%';
+  return '<0.01%';
+}
+function fmtBig(n) {
+  if (n < 1000000000000000n) return fmt(Number(n));
+  const s = n.toString(), sup = '⁰¹²³⁴⁵⁶⁷⁸⁹';
+  return `${s[0]}.${s[1]} × 10${String(s.length - 1).split('').map(d => sup[+d]).join('')}`;
+}
+function fmtTime(sec) {
+  if (sec < 50) return `about ${Math.max(5, Math.round(sec / 5) * 5)} sec left`;
+  const m = Math.round(sec / 60);
+  return `about ${m} min left`;
+}
+
+const PROPS = new Set(['value', 'checked', 'disabled', 'hidden', 'draggable', 'type', 'id', 'title', 'htmlFor', 'spellcheck', 'selected', 'width', 'height', 'src', 'alt', 'min', 'max', 'step', 'placeholder', 'label']);
+function h(tag, props, ...kids) {
+  const n = document.createElement(tag);
+  if (props) for (const k of Object.keys(props)) {
+    const v = props[k];
+    if (v == null || (v === false && !PROPS.has(k))) continue;
+    if (k === 'class') n.className = v;
+    else if (k === 'text') n.textContent = v;
+    else if (k === 'data') for (const d of Object.keys(v)) n.dataset[d] = v[d];
+    else if (k.startsWith('on')) n.addEventListener(k.slice(2), v);
+    else if (PROPS.has(k)) n[k] = v;
+    else n.setAttribute(k, v === true ? '' : String(v));
+  }
+  for (const kid of kids.flat()) if (kid != null && kid !== false) n.append(kid);
+  return n;
+}
+const ICONS = {
+  grip: '<circle cx="5.5" cy="3" r="1.3"/><circle cx="10.5" cy="3" r="1.3"/><circle cx="5.5" cy="8" r="1.3"/><circle cx="10.5" cy="8" r="1.3"/><circle cx="5.5" cy="13" r="1.3"/><circle cx="10.5" cy="13" r="1.3"/>',
+  up: '<path d="M3 10l5-5 5 5"/>', down: '<path d="M3 6l5 5 5-5"/>', chev: '<path d="M3 6l5 5 5-5"/>',
+  x: '<path d="M3.5 3.5l9 9M12.5 3.5l-9 9"/>'
+};
+function icon(name) {
+  const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  s.setAttribute('viewBox', '0 0 16 16'); s.setAttribute('width', '16'); s.setAttribute('height', '16'); s.setAttribute('aria-hidden', 'true');
+  s.setAttribute('class', 'ic' + (name === 'grip' ? ' fill' : ''));
+  s.innerHTML = ICONS[name];
+  return s;
+}
+
+const E = {};
+['hero', 'drop', 'dstatus', 'dbar', 'dtext', 'pickFiles', 'pickFolder', 'sampleZip', 'btnSample', 'btnReset', 'layersBody', 'layersInfo', 'sampleNote', 'importNotes', 'mismatch', 'addLayer', 'foldAll',
+  'ruleList', 'addRule', 'proofStage', 'proof', 'picks', 'shuffle', 'proofEmpty', 'setForm', 'setName', 'nameEg', 'setDesc', 'setSize', 'setOutW', 'setOutH', 'setScale', 'scaleNote',
+  'setBase', 'setStart', 'setSeed', 'seedNew', 'combos', 'genMsg', 'btnGenerate', 'results', 'resSummary', 'staleNote', 'regen', 'dlZip', 'dlMeta', 'dlFolder', 'exportNote',
+  'prog', 'progBar', 'progText', 'progCancel', 'ready', 'gallery', 'pager', 'rarity', 'selbar', 'selCount', 'selMove', 'selWeight', 'selWeightSet', 'selDelete', 'selClear',
+  'veilText', 'toasts', 'tokenDlg', 'tokenCanvas', 'tokenTitle', 'tokenAttrs', 'tokPrev', 'tokNext', 'tokReroll', 'tokClose', 'fileInput', 'dirInput', 'layerInput'
+].forEach(id => { E[id] = $(id); });
+
+function toast(msg, opts = {}) {
+  const t = h('div', {class: 'toast' + (opts.kind ? ' ' + opts.kind : '')}, h('span', {text: msg}));
+  if (opts.action) t.append(h('button', {class: 'link', type: 'button', text: opts.action.label, onclick: () => { t.remove(); opts.action.run(); }}));
+  t.append(h('button', {class: 'tclose', type: 'button', 'aria-label': 'Dismiss', onclick: () => t.remove()}, icon('x')));
+  E.toasts.append(t);
+  while (E.toasts.children.length > 4) E.toasts.firstChild.remove();
+  setTimeout(() => t.remove(), opts.ms || 9000);
+}
+
+/* seeded random */
+function hashSeed(str) {
+  let x = 1779033703 ^ str.length;
+  for (let i = 0; i < str.length; i++) { x = Math.imul(x ^ str.charCodeAt(i), 3432918353); x = (x << 13) | (x >>> 19); }
+  x = Math.imul(x ^ (x >>> 16), 2246822507); x = Math.imul(x ^ (x >>> 13), 3266489909);
+  return (x ^ (x >>> 16)) >>> 0;
+}
+function mulberry32(a) {
+  return () => { a |= 0; a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+}
+const newSeed = () => Math.random().toString(36).slice(2, 10);
+
+/* ================= ZIP: read with the browser's own inflate, write stored ================= */
+function makeCrc32() {
+  const T = new Uint32Array(256);
+  for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; T[n] = c >>> 0; }
+  return bytes => { let c = 0xFFFFFFFF; for (let i = 0; i < bytes.length; i++) c = T[(c ^ bytes[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; };
+}
+const crc32 = makeCrc32();
+const u64 = (dv, o) => dv.getUint32(o, true) + dv.getUint32(o + 4, true) * 4294967296;
+
+async function openZip(file) {
+  const size = file.size;
+  if (size < 22) throw new Error('This is not a ZIP archive.');
+  const tailLen = Math.min(size, 65557 + 20);
+  const tail = new DataView(await file.slice(size - tailLen).arrayBuffer());
+  let e = -1;
+  for (let i = tailLen - 22; i >= 0; i--) if (tail.getUint32(i, true) === 0x06054b50) { e = i; break; }
+  if (e < 0) throw new Error('This is not a ZIP archive, or it is damaged.');
+  let n = tail.getUint16(e + 10, true), cdSize = tail.getUint32(e + 12, true), cdOff = tail.getUint32(e + 16, true), shift = 0;
+  if (n === 0xFFFF || cdSize === 0xFFFFFFFF || cdOff === 0xFFFFFFFF) {
+    const l = e - 20;
+    if (l < 0 || tail.getUint32(l, true) !== 0x07064b50) throw new Error('This ZIP is damaged.');
+    const zp = u64(tail, l + 8), z = new DataView(await file.slice(zp, zp + 56).arrayBuffer());
+    if (z.byteLength < 56 || z.getUint32(0, true) !== 0x06064b50) throw new Error('This ZIP is damaged.');
+    n = u64(z, 32); cdSize = u64(z, 40); cdOff = u64(z, 48);
+  } else {
+    shift = Math.max(0, size - tailLen + e - cdSize - cdOff);
+  }
+  const buf = await file.slice(cdOff + shift, cdOff + shift + cdSize).arrayBuffer();
+  const cd = new DataView(buf), u8 = new Uint8Array(buf), dec = new TextDecoder('utf-8'), out = [];
+  let p = 0;
+  for (let i = 0; i < n && p + 46 <= cd.byteLength; i++) {
+    if (cd.getUint32(p, true) !== 0x02014b50) break;
+    const flags = cd.getUint16(p + 8, true), method = cd.getUint16(p + 10, true);
+    let csize = cd.getUint32(p + 20, true), usize = cd.getUint32(p + 24, true), off = cd.getUint32(p + 42, true);
+    const nlen = cd.getUint16(p + 28, true), xlen = cd.getUint16(p + 30, true), clen = cd.getUint16(p + 32, true);
+    const name = dec.decode(u8.subarray(p + 46, p + 46 + nlen));
+    let x = p + 46 + nlen;
+    const xEnd = x + xlen;
+    while (x + 4 <= xEnd) {
+      const id = cd.getUint16(x, true), len = cd.getUint16(x + 2, true);
+      if (id === 1) { let q = x + 4; if (usize === 0xFFFFFFFF) { usize = u64(cd, q); q += 8; } if (csize === 0xFFFFFFFF) { csize = u64(cd, q); q += 8; } if (off === 0xFFFFFFFF) off = u64(cd, q); }
+      x += 4 + len;
+    }
+    const en = {name, method, csize, usize, off: off + shift, locked: !!(flags & 1), dir: name.endsWith('/')};
+    en.blob = () => zipEntryBlob(file, en);
+    out.push(en);
+    p = xEnd + clen;
+  }
+  return out;
+}
+async function zipEntryBlob(file, en) {
+  if (en.locked) throw new Error('password');
+  const lh = new DataView(await file.slice(en.off, en.off + 30).arrayBuffer());
+  if (lh.byteLength < 30 || lh.getUint32(0, true) !== 0x04034b50) throw new Error('damaged');
+  const start = en.off + 30 + lh.getUint16(26, true) + lh.getUint16(28, true);
+  const raw = file.slice(start, start + en.csize, 'image/png');
+  if (en.method === 0) return raw;
+  if (en.method !== 8) throw new Error('compression');
+  if (typeof DecompressionStream === 'undefined') throw new Error('inflate');
+  const blob = await new Response(raw.stream().pipeThrough(new DecompressionStream('deflate-raw'))).blob();
+  return blob.slice(0, blob.size, 'image/png');
+}
+
+const enc = new TextEncoder();
+class ZipWriter {
+  constructor() {
+    this.parts = []; this.entries = []; this.offset = 0;
+    const d = new Date();
+    this.time = (d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1);
+    this.date = ((d.getFullYear() - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate();
+  }
+  add(name, data, crc) {
+    const nb = enc.encode(name), size = data instanceof Blob ? data.size : data.byteLength;
+    const hd = new DataView(new ArrayBuffer(30));
+    hd.setUint32(0, 0x04034b50, true); hd.setUint16(4, 20, true); hd.setUint16(6, 0x0800, true);
+    hd.setUint16(10, this.time, true); hd.setUint16(12, this.date, true); hd.setUint32(14, crc, true);
+    hd.setUint32(18, size, true); hd.setUint32(22, size, true); hd.setUint16(26, nb.length, true);
+    this.parts.push(hd.buffer, nb, data);
+    this.entries.push({nb, crc, size, offset: this.offset});
+    this.offset += 30 + nb.length + size;
+  }
+  addText(name, text) { const b = enc.encode(text); this.add(name, b, crc32(b)); }
+  finish() {
+    const start = this.offset; let size = 0;
+    for (const en of this.entries) {
+      const c = new DataView(new ArrayBuffer(46));
+      c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); c.setUint16(6, 20, true); c.setUint16(8, 0x0800, true);
+      c.setUint16(12, this.time, true); c.setUint16(14, this.date, true); c.setUint32(16, en.crc, true);
+      c.setUint32(20, en.size, true); c.setUint32(24, en.size, true); c.setUint16(28, en.nb.length, true); c.setUint32(42, en.offset, true);
+      this.parts.push(c.buffer, en.nb); size += 46 + en.nb.length;
+    }
+    const end = new DataView(new ArrayBuffer(22));
+    end.setUint32(0, 0x06054b50, true); end.setUint16(8, this.entries.length, true); end.setUint16(10, this.entries.length, true);
+    end.setUint32(12, size, true); end.setUint32(16, start, true);
+    this.parts.push(end.buffer);
+    return new Blob(this.parts, {type: 'application/zip'});
+  }
+}
+
+/* ================= state ================= */
+const LS_KEY = 'traitstack.settings.v1';
+const state = {
+  layers: [], unsorted: [], rules: [], canvas: {w: 1024, h: 1024},
+  settings: {name: 'My Collection', description: '', size: 100, baseUri: 'ipfs://REPLACE_WITH_IMAGES_FOLDER', startId: 1, seed: '', outW: 1024, scaling: 'smooth'},
+  collection: null, preview: new Map(), sel: new Set(), notes: [], isSample: false, busy: false, exporting: null, page: 0, epoch: 0
+};
+const traitsMap = new Map();
+const tiles = new Map();
+const PAGE = 60;
+
+const mkLayer = (name, chance = 100) => ({id: uid(), name, chance, open: true, traits: [], groups: [], groupAttr: ''});
+function mkTrait(o) {
+  const t = {id: uid(), name: o.name, weight: o.weight == null ? 1 : o.weight, blob: o.blob || null, draw: o.draw || null, w: o.w, h: o.h, src: o.src || '', path: o.path || '', ctag: o.ctag || null, csig: o.csig || '', thumb: null, thumbing: false, broken: false, layer: null, gid: 0};
+  traitsMap.set(t.id, t);
+  return t;
+}
+const layerById = id => state.layers.find(L => L.id === id) || null;
+const backToFront = () => state.layers.slice().reverse();
+function allTraits() { const out = []; for (const L of state.layers) out.push(...L.traits); out.push(...state.unsorted); return out; }
+function groupsOf(L) {
+  if (!L.groups.length) return [{g: null, name: '', weight: 1, traits: L.traits}];
+  const ids = new Set(L.groups.map(g => g.id));
+  const out = L.groups.map(g => ({g, name: g.name, weight: g.weight, traits: L.traits.filter(t => t.gid === g.id)}));
+  const loose = L.traits.filter(t => !ids.has(t.gid));
+  if (loose.length) out.push({g: null, name: '', weight: 1, traits: loose});
+  return out;
+}
+const groupName = t => { const g = t.layer && t.gid ? t.layer.groups.find(x => x.id === t.gid) : null; return g ? g.name : ''; };
+
+/* ================= PNG colour tags =================
+   A PNG can carry gamma or profile chunks. Browsers convert pixel values on load when they see them, which would
+   shift colours by a few levels. When every layer carries the same tags, Traitstack decodes the raw values and
+   writes the same tags into each token, so the output matches the source in any viewer. */
+const COLOUR_CHUNKS = new Set(['gAMA', 'cHRM', 'sRGB', 'iCCP', 'cICP']);
+async function pngInfo(blob) {
+  const buf = new Uint8Array(await blob.slice(0, 8192).arrayBuffer()), dv = new DataView(buf.buffer);
+  if (buf.length < 33 || dv.getUint32(0) !== 0x89504E47 || dv.getUint32(4) !== 0x0D0A1A0A || dv.getUint32(12) !== 0x49484452) throw new Error('png');
+  const w = dv.getUint32(16), hh = dv.getUint32(20);
+  if (!w || !hh) throw new Error('png');
+  const parts = [];
+  let off = 33;
+  for (let n = 0; n < 48; n++) {
+    let hd;
+    if (off + 8 <= buf.length) hd = new DataView(buf.buffer, off, 8);
+    else { const b = await blob.slice(off, off + 8).arrayBuffer(); if (b.byteLength < 8) break; hd = new DataView(b); }
+    const len = hd.getUint32(0), type = String.fromCharCode(hd.getUint8(4), hd.getUint8(5), hd.getUint8(6), hd.getUint8(7));
+    if (type === 'IDAT' || type === 'IEND') break;
+    if (COLOUR_CHUNKS.has(type) && len <= 4194304) parts.push(off + 12 + len <= buf.length ? buf.slice(off, off + 12 + len) : new Uint8Array(await blob.slice(off, off + 12 + len).arrayBuffer()));
+    off += 12 + len;
+  }
+  let tag = null, sig = '';
+  if (parts.length) { tag = new Uint8Array(parts.reduce((a, q) => a + q.length, 0)); let o = 0; for (const q of parts) { tag.set(q, o); o += q.length; } sig = tag.length + ':' + crc32(tag).toString(16); }
+  return {w, h: hh, tag, sig};
+}
+async function retag(blob, tag) {
+  const head = new Uint8Array(await blob.slice(0, 8192).arrayBuffer()), dv = new DataView(head.buffer), keep = [];
+  let off = 33, found = false;
+  while (off + 8 <= head.length) {
+    const len = dv.getUint32(off), type = String.fromCharCode(head[off + 4], head[off + 5], head[off + 6], head[off + 7]);
+    if (type === 'IDAT' || type === 'IEND') { found = true; break; }
+    if (off + 12 + len > head.length) return blob;
+    if (!(type === 'gAMA' || type === 'cHRM' || type === 'sRGB' || type === 'iCCP' || type === 'cICP')) keep.push(head.slice(off, off + 12 + len));
+    off += 12 + len;
+  }
+  if (!found || head.length < 33) return blob;
+  return new Blob([head.slice(0, 33), tag].concat(keep, [blob.slice(off)]), {type: 'image/png'});
+}
+/* Can this browser hand back undecoded pixel values? Checked once with a 1 px PNG tagged gamma 1.0. */
+let rawOK = false;
+const rawProbe = (async () => {
+  try {
+    if (typeof createImageBitmap !== 'function') return false;
+    const chunk = (type, data) => { const b = new Uint8Array(12 + data.length), d = new DataView(b.buffer); d.setUint32(0, data.length); for (let i = 0; i < 4; i++) b[4 + i] = type.charCodeAt(i); b.set(data, 8); d.setUint32(8 + data.length, crc32(b.subarray(4, 8 + data.length))); return b; };
+    const raw = [0, 128, 128, 128, 255];
+    let a = 1, bsum = 0;
+    for (const v of raw) { a = (a + v) % 65521; bsum = (bsum + a) % 65521; }
+    const idat = new Uint8Array([0x78, 0x01, 0x01, 5, 0, 0xFA, 0xFF].concat(raw, [bsum >> 8, bsum & 255, a >> 8, a & 255]));
+    const png = new Blob([new Uint8Array([0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A]), chunk('IHDR', new Uint8Array([0, 0, 0, 1, 0, 0, 0, 1, 8, 6, 0, 0, 0])), chunk('gAMA', new Uint8Array([0, 1, 0x86, 0xA0])), chunk('IDAT', idat), chunk('IEND', new Uint8Array(0))], {type: 'image/png'});
+    const bmp = await createImageBitmap(png, {colorSpaceConversion: 'none'}), c = document.createElement('canvas');
+    c.width = c.height = 1;
+    const x = c.getContext('2d', {willReadFrequently: true});
+    x.drawImage(bmp, 0, 0);
+    const px = x.getImageData(0, 0, 1, 1).data;
+    return Math.abs(px[0] - 128) <= 1 && px[3] === 255;
+  } catch (err) { return false; }
+})().then(ok => { rawOK = ok; return ok; });
+function colourPlan() {
+  const ts = [];
+  for (const L of state.layers) ts.push(...L.traits);
+  if (!ts.length) return {raw: false, tag: null, mixed: false};
+  const sig = ts[0].csig;
+  if (!ts.every(t => t.csig === sig)) return {raw: false, tag: null, mixed: true};
+  return {raw: rawOK, tag: rawOK && sig ? ts[0].ctag : null, mixed: false};
+}
+
+/* ================= images: decode once, keep only the painted area ================= */
+const mkCanvas = (w, hh) => { const c = document.createElement('canvas'); c.width = w; c.height = hh; return c; };
+const canvasBlob = c => new Promise((res, rej) => c.toBlob(b => (b ? res(b) : rej(new Error('This image is too large for the browser to save. Lower the image width.'))), 'image/png'));
+
+function alphaBox(ctx, w, hh) {
+  const d = new Uint32Array(ctx.getImageData(0, 0, w, hh).data.buffer);
+  let x0 = w, y0 = hh, x1 = -1, y1 = -1;
+  for (let y = 0, i = 0; y < hh; y++) {
+    let hit = false;
+    for (let x = 0; x < w; x++, i++) if (d[i] >>> 24) { if (x < x0) x0 = x; if (x > x1) x1 = x; hit = true; }
+    if (hit) { if (y < y0) y0 = y; y1 = y; }
+  }
+  return x1 < 0 ? null : {x: x0, y: y0, w: x1 - x0 + 1, h: y1 - y0 + 1};
+}
+let scanCanvas = null, scanChain = Promise.resolve(), scanTimer = 0;
+function scanBox(img) {
+  const run = () => {
+    const w = img.width, hh = img.height;
+    if (!scanCanvas) scanCanvas = document.createElement('canvas');
+    if (scanCanvas.width !== w || scanCanvas.height !== hh) { scanCanvas.width = w; scanCanvas.height = hh; }
+    const x = scanCanvas.getContext('2d', {willReadFrequently: true});
+    x.globalCompositeOperation = 'copy'; x.drawImage(img, 0, 0);
+    const box = alphaBox(x, w, hh);
+    clearTimeout(scanTimer);
+    scanTimer = setTimeout(() => { if (scanCanvas) { scanCanvas.width = scanCanvas.height = 1; } }, 4000);
+    return box;
+  };
+  const p = scanChain.then(run);
+  scanChain = p.catch(() => {});
+  return p;
+}
+async function decodeTrait(t, raw) {
+  if (t.draw) { const c = mkCanvas(t.w, t.h); t.draw(c.getContext('2d')); return {img: c, ox: 0, oy: 0}; }
+  if (typeof createImageBitmap !== 'function') {
+    const img = await new Promise((res, rej) => { const im = new Image(), u = URL.createObjectURL(t.blob); im.onload = () => { URL.revokeObjectURL(u); res(im); }; im.onerror = () => { URL.revokeObjectURL(u); rej(new Error('decode')); }; im.src = u; });
+    return {img, ox: 0, oy: 0};
+  }
+  const bmp = raw ? await createImageBitmap(t.blob, {colorSpaceConversion: 'none'}) : await createImageBitmap(t.blob);
+  const w = bmp.width, hh = bmp.height;
+  if (w * hh <= 409600) return {img: bmp, ox: 0, oy: 0};
+  const box = await scanBox(bmp);
+  if (!box) { bmp.close(); return {img: null, ox: 0, oy: 0}; }
+  const P = 16, x0 = Math.max(0, box.x - P), y0 = Math.max(0, box.y - P), x1 = Math.min(w, box.x + box.w + P), y1 = Math.min(hh, box.y + box.h + P);
+  if ((x1 - x0) * (y1 - y0) > w * hh * 0.8) return {img: bmp, ox: 0, oy: 0};
+  const crop = await createImageBitmap(bmp, x0, y0, x1 - x0, y1 - y0);
+  bmp.close();
+  return {img: crop, ox: x0, oy: y0};
+}
+const CACHE_MB = clamp((navigator.deviceMemory || 4) * 96, 384, 768);
+const ImgCache = (() => {
+  const map = new Map(), BUDGET = CACHE_MB * 1048576;
+  let used = 0, tick = 0;
+  function free(e) {
+    if (map.get(e.id) !== e) return;
+    map.delete(e.id); used -= e.bytes;
+    const im = e.v && e.v.img;
+    if (im) { if (im.close) im.close(); else if (im.getContext) im.width = im.height = 1; }
+  }
+  function evict() {
+    if (used <= BUDGET) return;
+    const list = [...map.values()].filter(e => !e.refs && e.v).sort((a, b) => a.t - b.t);
+    for (const e of list) { if (used <= BUDGET) break; free(e); }
+  }
+  async function acquire(t, raw) {
+    const id = raw ? -t.id : t.id;
+    let e = map.get(id);
+    if (!e) { e = {id, p: decodeTrait(t, raw), v: null, refs: 0, t: 0, bytes: 0}; map.set(id, e); }
+    e.refs++; e.t = ++tick;
+    try {
+      if (!e.v) { const v = await e.p; if (!e.v) { e.v = v; e.bytes = v.img ? v.img.width * v.img.height * 4 : 0; used += e.bytes; } }
+    } catch (err) { e.refs--; if (map.get(id) === e) map.delete(id); throw err; }
+    evict();
+    return e.v;
+  }
+  function release(t, raw) { const e = map.get(raw ? -t.id : t.id); if (e && e.refs > 0) e.refs--; }
+  function drop(t) { for (const id of [t.id, -t.id]) { const e = map.get(id); if (e && !e.refs && e.v) free(e); } }
+  function clear() { for (const e of [...map.values()]) if (!e.refs && e.v) free(e); }
+  return {acquire, release, drop, clear};
+})();
+
+function markBroken(t) {
+  if (t.broken) return;
+  t.broken = true;
+  const ref = tiles.get(t.id);
+  if (ref) { ref.node.classList.add('bad'); ref.node.title = 'This file could not be read as a PNG.'; }
+  markStale(); updateReadouts();
+}
+
+let stage = null;
+function compose(vals, traits, target, W, H, smooth) {
+  const {w, h: hh} = state.canvas;
+  if (!stage) stage = document.createElement('canvas');
+  if (stage.width !== w || stage.height !== hh) { stage.width = w; stage.height = hh; }
+  const s = stage.getContext('2d');
+  s.setTransform(1, 0, 0, 1, 0, 0); s.globalAlpha = 1; s.globalCompositeOperation = 'source-over';
+  s.clearRect(0, 0, w, hh);
+  s.imageSmoothingEnabled = true; s.imageSmoothingQuality = 'high';
+  vals.forEach((v, i) => {
+    if (!v || !v.img) return;
+    const t = traits[i];
+    if (t.w === w && t.h === hh) s.drawImage(v.img, v.ox, v.oy);
+    else { const kx = w / t.w, ky = hh / t.h; s.drawImage(v.img, v.ox * kx, v.oy * ky, v.img.width * kx, v.img.height * ky); }
+  });
+  if (target.width !== W || target.height !== H) { target.width = W; target.height = H; }
+  const c = target.getContext('2d');
+  c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = 'source-over';
+  c.clearRect(0, 0, W, H);
+  c.imageSmoothingEnabled = !!smooth; c.imageSmoothingQuality = 'high';
+  c.drawImage(stage, 0, 0, W, H);
+}
+async function paint(traits, target, W, H, smooth, ok, raw) {
+  traits = traits.filter(t => t && !t.broken);
+  const vals = await Promise.all(traits.map(t => ImgCache.acquire(t, raw).catch(() => { markBroken(t); return null; })));
+  try { if (!ok || ok()) compose(vals, traits, target, W, H, smooth); }
+  finally { traits.forEach((t, i) => { if (vals[i]) ImgCache.release(t, raw); }); }
+}
+const isPixel = () => state.settings.scaling === 'pixel';
+function viewDims(cssPx) {
+  const {w, h: hh} = state.canvas, dpr = Math.min(window.devicePixelRatio || 1, 3), target = Math.max(1, Math.round(cssPx * dpr));
+  if (isPixel() && w <= target) { const k = Math.max(1, Math.floor(target / w)); return {W: w * k, H: hh * k, smooth: false}; }
+  const s = Math.min(1, target / w);
+  return {W: Math.max(1, Math.round(w * s)), H: Math.max(1, Math.round(hh * s)), smooth: true};
+}
+function outDims() {
+  const {w, h: hh} = state.canvas, W = clamp(Math.round(state.settings.outW) || w, 1, 8192);
+  return {W, H: Math.max(1, Math.round(W * hh / w)), smooth: !isPixel()};
+}
+function makeQueue(n) {
+  const q = []; let live = 0;
+  const pump = () => { while (live < n && q.length) { const job = q.shift(); live++; Promise.resolve().then(job).catch(() => {}).then(() => { live--; pump(); }); } };
+  return {push(job) { q.push(job); pump(); }, clear() { q.length = 0; }};
+}
+
+/* thumbnails zoom in on the painted area so a small nose still fills its tile */
+const thumbQ = makeQueue(3);
+async function makeThumb(t) {
+  if (t.thumb || t.thumbing || t.broken || !traitsMap.has(t.id)) return;
+  t.thumbing = true;
+  let v;
+  try { v = await ImgCache.acquire(t); } catch (err) { t.thumbing = false; markBroken(t); return; }
+  try {
+    const T = 176, out = mkCanvas(T, T), oc = out.getContext('2d');
+    if (v.img) {
+      let sx = 0, sy = 0, sw = v.img.width, sh = v.img.height, inset = 1;
+      if (sw === t.w && sh === t.h) {
+        const S = 48, pr = mkCanvas(S, S), pc = pr.getContext('2d', {willReadFrequently: true});
+        pc.drawImage(v.img, 0, 0, S, S);
+        const b = alphaBox(pc, S, S);
+        if (b && b.w < S * 0.7 && b.h < S * 0.7) {
+          const x0 = Math.max(0, b.x - 2), y0 = Math.max(0, b.y - 2), x1 = Math.min(S, b.x + b.w + 2), y1 = Math.min(S, b.y + b.h + 2);
+          sx = x0 / S * t.w; sy = y0 / S * t.h; sw = (x1 - x0) / S * t.w; sh = (y1 - y0) / S * t.h; inset = 0.92;
+        }
+      } else inset = 0.96;
+      const k = Math.min(T / sw, T / sh) * inset, dw = sw * k, dh = sh * k;
+      oc.imageSmoothingEnabled = k < 2; oc.imageSmoothingQuality = 'high';
+      oc.drawImage(v.img, sx, sy, sw, sh, (T - dw) / 2, (T - dh) / 2, dw, dh);
+    }
+    const blob = await canvasBlob(out);
+    if (!traitsMap.has(t.id)) return;
+    t.thumb = URL.createObjectURL(blob);
+    const ref = tiles.get(t.id);
+    if (ref) ref.img.src = t.thumb;
+  } finally { t.thumbing = false; ImgCache.release(t); }
+}
+const thumbIO = 'IntersectionObserver' in window ? new IntersectionObserver(list => {
+  for (const en of list) if (en.isIntersecting) { thumbIO.unobserve(en.target); const t = traitsMap.get(+en.target.dataset.trait); if (t) thumbQ.push(() => makeThumb(t)); }
+}, {rootMargin: '300px'}) : null;
+
+/* ================= names: folders to layers, files to traits ================= */
+const CATS = [
+  {name: 'Background', same: ['background', 'backgrounds', 'bg', 'bgs'], like: ['backdrop', 'backdrops', 'scene', 'scenes']},
+  {name: 'Body colour', same: ['body colour', 'body color', 'body colours', 'body colors'], like: ['skin', 'skins', 'skin colour', 'skin color', 'skin tone', 'skin tones', 'fur', 'fur colour', 'fur color']},
+  {name: 'Body type', same: ['body type', 'body types'], like: ['body', 'bodies', 'base', 'bases', 'base body', 'body base', 'species']},
+  {name: 'Clothes', same: ['clothes', 'clothing', 'cloth'], like: ['outfit', 'outfits', 'apparel']},
+  {name: 'Head', same: ['head', 'heads'], like: ['face', 'faces']},
+  {name: 'Mouth', same: ['mouth', 'mouths'], like: ['lips']},
+  {name: 'Nose', same: ['nose', 'noses'], like: []},
+  {name: 'Eyes', same: ['eyes', 'eye'], like: []},
+  {name: 'Hair', same: ['hair', 'hairs'], like: ['hairstyle', 'hairstyles']},
+  {name: 'Accessories', same: ['accessories', 'accessory', 'acc', 'accs'], like: ['extras']}
+];
+const SAME = new Map(), KIND = new Map();
+CATS.forEach((c, i) => {
+  for (const k of c.same) { SAME.set(k, c.name); SAME.set(k.replace(/ /g, ''), c.name); KIND.set(k, i); KIND.set(k.replace(/ /g, ''), i); }
+  for (const k of c.like) { KIND.set(k, i); KIND.set(k.replace(/ /g, ''), i); }
+});
+const canonName = s => { const q = squash(s); return SAME.get(q) || SAME.get(q.replace(/ /g, '')) || null; };
+const kindOf = s => { const q = squash(s); const k = KIND.has(q) ? KIND.get(q) : KIND.get(q.replace(/ /g, '')); return k == null ? -1 : k; };
+const isBodyKind = k => k === 1 || k === 2;
+const STOP = new Set(['the', 'and', 'for', 'with', 'without', 'under', 'over', 'yes', 'not', 'top', 'front', 'back', 'behind', 'left', 'right', 'upper', 'lower', 'base']);
+const POSITIONAL = new Set(['front', 'back', 'behind', 'over', 'under', 'top', 'bottom', 'left', 'right', 'upper', 'lower', 'inner', 'outer', 'above', 'below']);
+const NOT_VARIANT = /\b(tattoos?|scars?|textures?|hair|paint|marks?|accessor\w*|colou?rs?|types?|shapes?|shadows?|outlines?|lines?|highlights?|shading)\b/i;
+const OPTIONAL = /\b(accessor\w*|hats?|caps?|headwear|glasses|eyewear|facial|beards?|moustaches?|mustaches?|make ?up|tattoos?|textures?|scars?|piercings?|earrings?|jewel\w*|necklaces?|chains?|masks?|props?|extras?|specials?|effects?|fx|overlays?|pets?|weapons?|items?)\b/i;
+const BAD_REST = new Set(['less', 'ful', 'ish', 'ing', 'ings', 'ies', 'ers']);
+const COLOURS = new Set(['light', 'dark', 'medium', 'brown', 'green', 'blue', 'yellow', 'red', 'pink', 'purple', 'orange', 'black', 'white', 'grey', 'gray', 'tan', 'pale', 'gold', 'golden', 'silver', 'beige', 'olive', 'teal', 'cyan', 'magenta', 'violet', 'cream', 'peach', 'ebony', 'ivory', 'fair', 'bronze', 'copper', 'navy', 'lime', 'mint', 'aqua']);
+const isColourName = s => { const w = squash(s).split(' ').filter(Boolean); return w.length > 0 && w.every(x => COLOURS.has(x)); };
+
+function parseFolder(raw) {
+  let s = String(raw).trim(), order = null;
+  const m = /^(\d{1,4})\s*[-_.)\s]*\s*(?=\D)(.+)$/.exec(s);
+  if (m && !/^\d+\s*(d|st|nd|rd|th)\b/i.test(s)) { order = +m[1]; s = m[2].trim(); }
+  let base = s, variant = '';
+  const v = /^(.*\S)\s*[(\[]\s*([^()\[\]]+?)\s*[)\]]\s*$/.exec(s);
+  if (v) { base = v[1]; variant = v[2]; }
+  return {order, full: tidy(s), base: tidy(base), variant: tidy(variant)};
+}
+function nameWords(text) {
+  const set = new Set();
+  for (const w of squash(text).split(' ')) {
+    if (w.length < 3 || STOP.has(w)) continue;
+    set.add(w); set.add(w.endsWith('s') ? w.slice(0, -1) : w + 's');
+  }
+  return set;
+}
+function splitName(file) {
+  const base = file.replace(/\.png$/i, ''), m = /#\s*(\d+(?:\.\d+)?)\s*$/.exec(base);
+  return {stem: (m ? base.slice(0, m.index) : base).trim(), weight: m ? parseFloat(m[1]) : 1};
+}
+/* Drop words that only repeat the layer name: "Pirate Hat" in Hats becomes "Pirate". */
+function cleanName(stem, words, sufGlue, preGlue) {
+  let parts = stem.replace(/_+/g, ' ').trim().split(/\s+/).filter(Boolean);
+  if (words) { const kept = parts.filter(p => !words.has(p.toLowerCase())); if (kept.length) parts = kept; }
+  const strip = (s, set, atStart) => {
+    const low = s.toLowerCase();
+    for (const w of set) {
+      const rest = atStart ? (low.startsWith(w) ? s.slice(w.length) : null) : (low.endsWith(w) ? s.slice(0, s.length - w.length) : null);
+      if (rest != null && rest.length >= 3 && !BAD_REST.has(rest.toLowerCase())) return rest;
+    }
+    return null;
+  };
+  if (sufGlue || preGlue) parts = parts.map(p => {
+    let s = p;
+    for (let n = 0; n < 4; n++) {
+      const r = (preGlue && strip(s, preGlue, true)) || (sufGlue && strip(s, sufGlue, false));
+      if (!r) break;
+      s = r;
+    }
+    return s;
+  });
+  const out = parts.join(' ').trim() || stem.trim() || 'Trait';
+  return cap(out);
+}
+
+function planRoot(root, known) {
+  const files = root.files, notes = [], pendingRules = [];
+  let base = files[0].segs.slice(0, -1);
+  for (const f of files) { let i = 0; while (i < base.length && i < f.segs.length - 1 && f.segs[i] === base[i]) i++; base.length = i; }
+  const layerish = name => {
+    const p = parseFolder(name), c = canonName(p.full);
+    return p.order != null || kindOf(p.base) >= 0 || known.has(squash(p.full)) || known.has(squash(p.base)) || (c != null && known.has(squash(c)));
+  };
+  if (base.length) {
+    const kids = new Set();
+    for (const f of files) if (f.segs.length - 1 > base.length) kids.add(f.segs[base.length]);
+    let n = 0;
+    for (const k of kids) { const p = parseFolder(k); if (p.order != null || kindOf(p.base) >= 0) n++; }
+    if (n < 2 && layerish(base[base.length - 1])) base.pop();
+  } else if (root.label && files.every(f => f.segs.length === 1) && layerish(root.label)) {
+    files.forEach(f => f.segs.unshift(root.label));
+  }
+  const depth = base.length, folders = new Map(), flat = [];
+  for (const f of files) {
+    if (f.segs.length - 1 <= depth) { flat.push(f); continue; }
+    const name = f.segs[depth];
+    if (!folders.has(name)) folders.set(name, {name, items: []});
+    folders.get(name).items.push({f, sub: f.segs.slice(depth + 1, -1)});
+  }
+  if (folders.size) for (const d of root.dirs) {
+    if (d.length === depth + 1 && base.every((s, i) => d[i] === s) && !folders.has(d[depth]) && !/^(untitled folder|new folder)\b/i.test(d[depth])) folders.set(d[depth], {name: d[depth], items: []});
+  }
+  const arr = [...folders.values()].map(F => ({F, p: parseFolder(F.name)})), specs = [], used = new Set();
+  const mk = (name, order, kind) => ({name, order, kind, groupAttr: '', groups: [], chance: OPTIONAL.test(name) ? 30 : 100});
+  const itemOf = (it, words, suf, pre) => { const n = splitName(it.f.segs[it.f.segs.length - 1]); return {f: it.f, name: cleanName(n.stem, words, suf, pre), weight: n.weight}; };
+
+  // folders that differ only by a note in brackets are groups of one layer
+  const byBase = new Map();
+  for (const x of arr) if (x.p.variant) { const k = (x.p.order == null ? '' : x.p.order) + '|' + squash(x.p.base); if (!byBase.has(k)) byBase.set(k, []); byBase.get(k).push(x); }
+  for (const list of byBase.values()) {
+    if (list.length < 2) continue;
+    const p0 = list[0].p, kind = kindOf(p0.base), sp = mk(canonName(p0.base) || p0.base, p0.order, kind), words = nameWords(p0.base);
+    for (const x of list.sort((a, b) => natCmp(a.p.variant, b.p.variant))) {
+      used.add(x);
+      sp.groups.push({name: x.p.variant, items: x.F.items.map(it => itemOf(it, words, kind >= 0 ? words : null, null))});
+      const no = /^(?:no|without)\s+(.+)$/i.exec(x.p.variant);
+      if (no) pendingRules.push({layer: sp.name, group: x.p.variant, target: no[1]});
+    }
+    specs.push(sp);
+  }
+  // "Body Alien" and "Body Human" at the same level are alternatives: a token has one body
+  const byBody = new Map();
+  for (const x of arr) {
+    if (used.has(x) || kindOf(x.p.full) >= 0) continue;
+    const w = x.p.full.split(' ');
+    for (let k = w.length - 1; k >= 1; k--) {
+      if (!isBodyKind(kindOf(w.slice(0, k).join(' ')))) continue;
+      const rest = w.slice(k).join(' ');
+      if (!POSITIONAL.has(w[k].toLowerCase()) && !NOT_VARIANT.test(rest)) {
+        const key = String(x.p.order == null ? '' : x.p.order);
+        if (!byBody.has(key)) byBody.set(key, []);
+        byBody.get(key).push({x, rest, pre: w.slice(0, k).join(' ')});
+      }
+      break;
+    }
+  }
+  for (const list of byBody.values()) {
+    if (list.length < 2) continue;
+    const sp = mk('Body', list[0].x.p.order, 2);
+    sp.groupAttr = 'Body type';
+    for (const y of list.sort((a, b) => natCmp(a.rest, b.rest))) {
+      used.add(y.x);
+      const words = nameWords(y.pre + ' ' + y.rest + ' body');
+      sp.groups.push({name: y.rest, items: y.x.F.items.map(it => itemOf(it, words, words, words))});
+    }
+    const names = sp.groups.flatMap(g => g.items.map(i => i.name));
+    if (names.length && names.filter(isColourName).length >= names.length * 0.6) sp.name = 'Body colour';
+    specs.push(sp);
+    notes.push(`${list.map(y => y.x.p.full).join(' and ')} are one layer now, so each token gets one body. The group is written as "${sp.groupAttr}".`);
+  }
+  for (const x of arr) {
+    if (used.has(x)) continue;
+    const kf = kindOf(x.p.full), kind = kf >= 0 ? kf : kindOf(x.p.base);
+    const sp = mk(canonName(x.p.full) || x.p.full, x.p.order, kind), words = nameWords(x.p.base), subs = new Map();
+    for (const it of x.F.items) {
+      const g = it.sub.map(tidy).join(' / ');
+      if (!subs.has(g)) subs.set(g, []);
+      subs.get(g).push(itemOf(it, words, kind >= 0 ? words : null, isBodyKind(kind) ? words : null));
+    }
+    if (subs.size === 1) sp.groups.push({name: '', items: [...subs.values()][0]});
+    else if (subs.size > 1) { for (const g of [...subs.keys()].sort(natCmp)) sp.groups.push({name: g, items: subs.get(g)}); sp.groupAttr = `${sp.name} type`; }
+    specs.push(sp);
+  }
+  const srcLabel = base.length ? parseFolder(base[base.length - 1]).full : (root.label ? parseFolder(root.label).full : '');
+  const flatOut = flat.map(f => {
+    const n = splitName(f.segs[f.segs.length - 1]), parts = n.stem.replace(/[_\-.]+/g, ' ').trim().split(/\s+/).filter(Boolean);
+    let kind = -1, usedN = 0;
+    if (parts.length > 1) { kind = kindOf(parts[0] + ' ' + parts[1]); usedN = 2; }
+    if (kind < 0 && parts.length) { kind = kindOf(parts[0]); usedN = 1; }
+    if (kind >= 0) return {f, layer: CATS[kind].name, name: cap(parts.slice(usedN).join(' ') || n.stem), weight: n.weight};
+    return {f, layer: null, name: cleanName(n.stem), weight: n.weight, src: srcLabel};
+  });
+  return {specs, flat: flatOut, notes, pendingRules};
+}
+
+const defaultLayers = () => CATS.map(c => mkLayer(c.name)).reverse();
+
+function applyImport(plans, fresh) {
+  const notes = [];
+  if (fresh) state.layers = plans.some(p => p.specs.length) ? [] : defaultLayers();
+  const added = [], touched = new Set();
+  const find = name => { const q = squash(name); return state.layers.find(L => squash(L.name) === q) || (added.find(a => squash(a.L.name) === q) || {}).L || null; };
+  let total = 0, loose = 0;
+  const put = (L, G, it) => {
+    const t = mkTrait({name: it.name, weight: it.weight, blob: it.f.ok.blob, w: it.f.ok.w, h: it.f.ok.h, ctag: it.f.ok.tag, csig: it.f.ok.sig, src: it.src || '', path: it.f.segs.join('/')});
+    total++;
+    if (L) { t.layer = L; t.gid = G ? G.id : 0; L.traits.push(t); touched.add(L); } else { state.unsorted.push(t); loose++; }
+  };
+  for (const plan of plans) {
+    for (const sp of plan.specs) {
+      let L = find(sp.name);
+      if (!L) { L = mkLayer(sp.name, sp.chance); added.push({L, order: sp.order, kind: sp.kind, seq: added.length}); }
+      touched.add(L);
+      for (const g of sp.groups) {
+        let G = null;
+        if (g.name) {
+          G = L.groups.find(x => squash(x.name) === squash(g.name));
+          if (!G) { G = {id: uid(), name: g.name, weight: 1}; L.groups.push(G); }
+          if (!L.groupAttr && sp.groupAttr) L.groupAttr = sp.groupAttr;
+        }
+        for (const it of g.items) put(L, G, it);
+      }
+    }
+    for (const it of plan.flat) {
+      let L = it.layer ? find(it.layer) : null;
+      if (it.layer && !L) { L = mkLayer(it.layer); added.push({L, order: null, kind: kindOf(it.layer), seq: added.length}); }
+      put(L, null, it);
+    }
+    notes.push(...plan.notes);
+  }
+  added.sort((a, b) => {
+    if (a.order != null && b.order != null) return a.order - b.order || natCmp(a.L.name, b.L.name);
+    if (a.order != null) return -1;
+    if (b.order != null) return 1;
+    return (a.kind >= 0 ? a.kind : 99) - (b.kind >= 0 ? b.kind : 99) || a.seq - b.seq;
+  });
+  state.layers = [...added.map(a => a.L).reverse(), ...state.layers];
+  for (const L of touched) tidyLayer(L);
+  for (const plan of plans) for (const r of plan.pendingRules) {
+    const L = find(r.layer), G = L && L.groups.find(g => squash(g.name) === squash(r.group)), q = singular(squash(r.target));
+    const T = state.layers.find(X => X !== L && singular(squash(X.name)) === q);
+    if (L && G && T && !state.rules.some(x => x.a.layer === L.id && x.a.gid === G.id && x.b.layer === T.id)) {
+      state.rules.push({id: uid(), a: {layer: L.id, gid: G.id, tid: 0}, b: {layer: T.id, gid: 0, tid: 0}});
+      notes.push(`Rule added from the folder name: ${L.name} (${G.name}) never appears with ${T.name}.`);
+    }
+  }
+  const soft = added.filter(a => a.L.chance < 100).map(a => a.L.name);
+  if (soft.length) notes.push(`${soft.length === 1 ? soft[0] + ' looks' : soft.slice(0, 4).join(', ') + (soft.length > 4 ? ' and others' : '') + ' look'} optional, so ${soft.length === 1 ? 'it starts' : 'they start'} on 30% of tokens. Change the percentage on each layer.`);
+  return {total, loose, layers: touched.size, notes};
+}
+function tidyLayer(L) {
+  L.traits.sort((a, b) => natCmp(a.name, b.name));
+  const seen = new Set();
+  for (const t of L.traits) {
+    let n = t.name, i = 2;
+    while (seen.has(t.gid + '|' + n.toLowerCase())) n = `${t.name} ${i++}`;
+    t.name = n; seen.add(t.gid + '|' + n.toLowerCase());
+  }
+}
+
+async function pool(items, n, fn) {
+  let i = 0;
+  const run = async () => { while (i < items.length) { const k = i++; await fn(items[k], k); } };
+  await Promise.all(Array.from({length: Math.min(n, items.length)}, run));
+}
+function setStatus(text, frac) {
+  E.dstatus.hidden = text == null;
+  if (text != null) { E.dtext.textContent = text; E.dbar.style.width = Math.round(clamp(frac || 0, 0, 1) * 100) + '%'; }
+}
+const isJunk = segs => segs.some(s => s === '__MACOSX' || s.startsWith('.')) || /^(thumbs\.db|desktop\.ini)$/i.test(segs[segs.length - 1]);
+
+async function importSources(input, target) {
+  if (state.busy || state.exporting) { toast('Wait for the current job to finish first.'); return; }
+  if (!input.files.length) return;
+  state.busy = true;
+  setStatus('Reading files…', 0);
+  try {
+    const roots = new Map(), errors = [];
+    let other = 0, bad = 0, why = '';
+    const rootOf = (key, label) => { if (!roots.has(key)) roots.set(key, {label, files: [], dirs: []}); return roots.get(key); };
+    for (const s of input.files) {
+      const segs = s.path.split(/[\\/]+/).filter(Boolean);
+      if (!segs.length || isJunk(segs)) continue;
+      const name = segs[segs.length - 1];
+      if (/\.zip$/i.test(name)) {
+        try {
+          const R = rootOf('zip:' + s.path, name.replace(/\.zip$/i, ''));
+          for (const en of await openZip(s.file)) {
+            const es = en.name.split(/[\\/]+/).filter(Boolean);
+            if (!es.length || isJunk(es)) continue;
+            if (en.dir) R.dirs.push(es);
+            else if (/\.png$/i.test(es[es.length - 1])) R.files.push({segs: es, get: en.blob});
+            else other++;
+          }
+        } catch (err) { errors.push(`${name}: ${err.message}`); }
+      } else if (/\.png$/i.test(name)) {
+        rootOf(segs.length > 1 ? 'dir:' + segs[0] : 'loose', segs.length > 1 ? segs[0] : '').files.push({segs, get: () => Promise.resolve(s.file)});
+      } else other++;
+    }
+    for (const d of input.dirs || []) {
+      const segs = d.split(/[\\/]+/).filter(Boolean);
+      if (segs.length && !isJunk(segs) && roots.has('dir:' + segs[0])) roots.get('dir:' + segs[0]).dirs.push(segs);
+    }
+    const all = [];
+    for (const R of roots.values()) all.push(...R.files);
+    let done = 0;
+    await pool(all, 6, async f => {
+      try {
+        const blob = await f.get(), info = await pngInfo(blob);
+        f.ok = {blob: blob.type === 'image/png' ? blob : blob.slice(0, blob.size, 'image/png'), w: info.w, h: info.h, tag: info.tag, sig: info.sig};
+      } catch (err) { bad++; why = why || (err && err.message) || ''; }
+      setStatus(`Importing ${fmt(++done)} of ${fmt(all.length)} PNGs`, done / all.length);
+    });
+    for (const R of roots.values()) { R.files = R.files.filter(f => f.ok); R.files.sort((a, b) => natCmp(a.segs.join('/'), b.segs.join('/'))); }
+    const live = [...roots.values()].filter(R => R.files.length);
+    if (!live.length) {
+      const reason = errors.length ? errors[0] : why === 'inflate' ? 'This browser cannot unpack compressed ZIPs. Update it, or drop the folder instead.'
+        : why === 'password' ? 'This ZIP is password protected. Unpack it and drop the folder instead.'
+        : bad ? `${count(bad, 'PNG')} could not be read.` : 'No PNG files were found in what you dropped.';
+      toast(reason, {kind: 'err'});
+      return;
+    }
+    let res;
+    if (target) {
+      let n = 0;
+      for (const R of live) for (const f of R.files) {
+        const nm = splitName(f.segs[f.segs.length - 1]);
+        const t = mkTrait({name: cleanName(nm.stem, nameWords(target.name)), weight: nm.weight, blob: f.ok.blob, w: f.ok.w, h: f.ok.h, ctag: f.ok.tag, csig: f.ok.sig, path: f.segs.join('/')});
+        t.layer = target; target.traits.push(t); n++;
+      }
+      tidyLayer(target); target.open = true;
+      state.isSample = false;
+      res = {total: n, loose: 0, layers: 1, notes: []};
+    } else {
+      const fresh = state.isSample || !allTraits().length;
+      if (fresh) { resetProject(false); if (state.settings.name === 'Sample Collection') state.settings.name = savedSettings().name || 'My Collection'; }
+      const known = new Set(state.layers.map(L => squash(L.name)));
+      res = applyImport(live.map(R => planRoot(R, known)), fresh);
+      state.isSample = false;
+    }
+    afterChange();
+    syncSettingsForm();
+    let msg = `Imported ${count(res.total, 'PNG')} into ${count(res.layers, 'layer')}.`;
+    if (res.loose) msg += ` ${count(res.loose, 'file')} still ${res.loose === 1 ? 'needs' : 'need'} a layer.`;
+    if (other) msg += ` Skipped ${count(other, 'file')} that ${other === 1 ? 'is' : 'are'} not PNG.`;
+    if (bad) msg += ` ${count(bad, 'PNG')} could not be read.`;
+    toast(msg, {ms: 12000});
+    state.notes = target ? state.notes : res.notes;
+    renderNotes();
+    errors.forEach(n => toast(n, {kind: 'err'}));
+  } catch (err) {
+    toast('Import failed: ' + (err && err.message || err), {kind: 'err'});
+  } finally {
+    state.busy = false;
+    setStatus(null);
+  }
+}
+
+function filesFromDrop(dt) {
+  const files = [], dirs = [], jobs = [];
+  const items = dt.items ? Array.from(dt.items) : [], plain = Array.from(dt.files || []);
+  const entries = items.map(it => (it.kind === 'file' && it.webkitGetAsEntry ? it.webkitGetAsEntry() : null));
+  const walk = async (en, prefix) => {
+    if (en.isFile) { const f = await new Promise((res, rej) => en.file(res, rej)); files.push({path: prefix + en.name, file: f}); return; }
+    if (!en.isDirectory) return;
+    dirs.push(prefix + en.name);
+    const rd = en.createReader();
+    for (;;) {
+      const batch = await new Promise((res, rej) => rd.readEntries(res, rej));
+      if (!batch.length) break;
+      for (const c of batch) await walk(c, prefix + en.name + '/');
+    }
+  };
+  if (entries.some(Boolean)) entries.forEach(en => { if (en) jobs.push(walk(en, '').catch(() => {})); });
+  else plain.forEach(f => files.push({path: f.name, file: f}));
+  return Promise.all(jobs).then(() => ({files, dirs}));
+}
+
+/* ================= project changes ================= */
+function resetProject(withDefaults) {
+  for (const t of traitsMap.values()) { if (t.thumb) URL.revokeObjectURL(t.thumb); }
+  traitsMap.clear(); tiles.clear(); ImgCache.clear(); thumbQ.clear();
+  state.layers = withDefaults ? defaultLayers() : [];
+  state.unsorted = []; state.rules = []; state.notes = []; state.collection = null; state.preview = new Map(); state.sel = new Set(); state.page = 0;
+  state.epoch++;
+}
+function recomputeCanvas() {
+  const counts = new Map();
+  for (const t of allTraits()) { const k = t.w + 'x' + t.h; counts.set(k, (counts.get(k) || 0) + 1); }
+  let best = null;
+  for (const [k, c] of counts) { const [w, hh] = k.split('x').map(Number); if (!best || c > best.c || (c === best.c && w * hh > best.w * best.h)) best = {w, h: hh, c}; }
+  const next = best ? {w: best.w, h: best.h} : {w: 1024, h: 1024}, prev = state.canvas;
+  state.canvas = next;
+  if (prev.w !== next.w || prev.h !== next.h) {
+    const px = Math.max(next.w, next.h) <= 160;
+    state.settings.scaling = px ? 'pixel' : 'smooth';
+    state.settings.outW = px ? next.w * Math.max(1, Math.round(1024 / next.w)) : next.w;
+    syncSettingsForm();
+  }
+}
+function fixPreview() {
+  for (const id of [...state.preview.keys()]) if (!layerById(id)) state.preview.delete(id);
+  for (const L of state.layers) {
+    const cur = state.preview.get(L.id);
+    if (cur && (cur.layer !== L || !traitsMap.has(cur.id))) state.preview.delete(L.id);
+    if (!state.preview.has(L.id)) state.preview.set(L.id, L.chance >= 100 && L.traits.length ? L.traits[0] : null);
+  }
+}
+function pruneRules() {
+  const okSel = s => { const L = layerById(s.layer); return !!L && (!s.gid || L.groups.some(g => g.id === s.gid)) && (!s.tid || L.traits.some(t => t.id === s.tid)); };
+  state.rules = state.rules.filter(r => okSel(r.a) && okSel(r.b));
+}
+function markStale() {
+  const col = state.collection;
+  if (col && !col.stale) { col.stale = true; renderResultsHead(); }
+}
+function afterChange() {
+  for (const id of [...state.sel]) if (!traitsMap.has(id)) state.sel.delete(id);
+  pruneRules(); recomputeCanvas(); fixPreview(); markStale();
+  renderLayers(); renderRules(); schedulePreview(); renderResultsHead();
+}
+function removeTraits(list) {
+  for (const t of list) {
+    if (t.layer) t.layer.traits = t.layer.traits.filter(x => x !== t); else state.unsorted = state.unsorted.filter(x => x !== t);
+    traitsMap.delete(t.id); state.sel.delete(t.id);
+  }
+}
+function forget(list) {
+  for (const t of list) { if (traitsMap.has(t.id)) continue; if (t.thumb) { URL.revokeObjectURL(t.thumb); t.thumb = null; } ImgCache.drop(t); }
+}
+function snapshot() {
+  return {layers: state.layers.map(L => ({L, traits: L.traits.slice(), groups: L.groups.slice()})), unsorted: state.unsorted.slice(), rules: state.rules.map(r => ({...r})),
+    where: allTraits().map(t => ({t, layer: t.layer, gid: t.gid})), isSample: state.isSample};
+}
+function restore(s) {
+  state.layers = s.layers.map(x => { x.L.traits = x.traits; x.L.groups = x.groups; return x.L; });
+  state.unsorted = s.unsorted; state.rules = s.rules; state.isSample = s.isSample;
+  traitsMap.clear();
+  for (const w of s.where) { w.t.layer = w.layer; w.t.gid = w.gid; traitsMap.set(w.t.id, w.t); }
+  afterChange();
+}
+function withUndo(label, fn) {
+  const snap = snapshot(), before = allTraits();
+  fn();
+  afterChange();
+  toast(label, {action: {label: 'Undo', run: () => restore(snap)}, ms: 9000});
+  setTimeout(() => forget(before), 10000);
+}
+function moveTraits(list, L, G) {
+  for (const t of list) {
+    if (t.layer) t.layer.traits = t.layer.traits.filter(x => x !== t); else state.unsorted = state.unsorted.filter(x => x !== t);
+    t.layer = L || null; t.gid = L && G ? G.id : 0;
+    if (L) L.traits.push(t); else state.unsorted.push(t);
+  }
+  if (L) { tidyLayer(L); L.open = true; }
+}
+
+/* ================= sample art, drawn in code ================= */
+const INK = '#1A1D2B';
+function rr(c, x, y, w, hh, r) { r = Math.min(r, w / 2, hh / 2); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + hh, r); c.arcTo(x + w, y + hh, x, y + hh, r); c.arcTo(x, y + hh, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
+const pen = (c, w, col) => { c.lineWidth = w; c.strokeStyle = col || INK; c.lineCap = 'round'; c.lineJoin = 'round'; };
+const figure = c => { c.beginPath(); rr(c, 252, 650, 520, 470, 130); c.rect(462, 520, 100, 170); rr(c, 312, 200, 400, 360, 150); };
+const torso = c => { c.beginPath(); rr(c, 252, 650, 520, 470, 130); };
+const both = (c, fn) => { fn(c); c.save(); c.translate(1024, 0); c.scale(-1, 1); fn(c); c.restore(); };
+const disc = (c, x, y, r, fill, lw) => { c.beginPath(); c.arc(x, y, r, 0, 7); if (fill) { c.fillStyle = fill; c.fill(); } if (lw) { pen(c, lw); c.stroke(); } };
+const onFigure = (c, fn) => { c.save(); figure(c); c.clip(); fn(c); c.restore(); };
+const shade = c => { c.fillStyle = 'rgba(10,12,30,.13)'; c.beginPath(); c.arc(930, 560, 400, 0, 7); c.fill(); c.fillStyle = 'rgba(255,255,255,.22)'; c.beginPath(); rr(c, 352, 238, 96, 34, 17); c.fill(); };
+const bg = (col, extra) => c => { c.fillStyle = col; c.fillRect(0, 0, 1024, 1024); c.fillStyle = 'rgba(255,255,255,.3)'; c.beginPath(); c.arc(512, 430, 330, 0, 7); c.fill(); if (extra) extra(c); };
+const skin = col => c => { figure(c); pen(c, 20); c.stroke(); c.fillStyle = col; c.fill(); };
+const neck = c => { c.beginPath(); c.moveTo(200, 700); c.quadraticCurveTo(512, 860, 824, 700); };
+const garment = (fill, deco) => c => {
+  c.save(); neck(c); c.lineTo(1024, 700); c.lineTo(1024, 1024); c.lineTo(0, 1024); c.lineTo(0, 700); c.closePath(); c.clip();
+  torso(c); pen(c, 20); c.stroke(); c.fillStyle = fill; c.fill();
+  if (deco) { c.save(); torso(c); c.clip(); deco(c); c.restore(); }
+  c.restore();
+  c.save(); torso(c); c.clip(); neck(c); pen(c, 10); c.stroke(); c.restore();
+};
+const eye = (c, x, y, r, pr, dx, dy) => { disc(c, x, y, r, '#fff', 10); disc(c, x + (dx || 0), y + (dy || 0), pr, INK); };
+const arc = (c, pts, w) => { c.beginPath(); c.moveTo(pts[0], pts[1]); c.quadraticCurveTo(pts[2], pts[3], pts[4], pts[5]); pen(c, w || 12); c.stroke(); };
+const blob = (c, fill, shapes) => { c.beginPath(); shapes(c); pen(c, 20); c.stroke(); c.fillStyle = fill; c.fill(); };
+const SAMPLE = [
+  ['Accessories', 60, [
+    ['Glasses', 4, c => { both(c, k => { k.beginPath(); rr(k, 372, 292, 116, 104, 26); k.fillStyle = 'rgba(255,255,255,.18)'; k.fill(); pen(k, 12); k.stroke(); }); arc(c, [488, 336, 512, 322, 536, 336], 10); }],
+    ['Shades', 2, c => { both(c, k => { k.beginPath(); rr(k, 366, 296, 126, 92, 22); k.fillStyle = INK; k.fill(); k.beginPath(); k.moveTo(392, 318); k.lineTo(430, 318); pen(k, 8, 'rgba(255,255,255,.55)'); k.stroke(); }); arc(c, [488, 330, 512, 318, 536, 330], 12); }],
+    ['Headphones', 2, c => { c.beginPath(); c.arc(512, 390, 232, Math.PI * 1.08, Math.PI * 1.92); pen(c, 24); c.stroke(); both(c, k => { k.beginPath(); rr(k, 262, 318, 74, 140, 26); k.fillStyle = '#FF4D6D'; k.fill(); pen(k, 10); k.stroke(); }); }],
+    ['Earring', 3, c => { c.beginPath(); c.arc(322, 486, 22, 0, 7); pen(c, 16); c.stroke(); pen(c, 8, '#F2B705'); c.stroke(); }],
+    ['Chain', 1, c => { c.beginPath(); c.moveTo(420, 668); c.quadraticCurveTo(512, 800, 604, 668); pen(c, 16); c.stroke(); pen(c, 8, '#F2B705'); c.stroke(); disc(c, 512, 742, 20, '#F2B705', 8); }]
+  ]],
+  ['Hair', 100, [
+    ['Bowl cut', 4, c => blob(c, '#2B2233', k => { k.moveTo(298, 332); k.bezierCurveTo(298, 146, 726, 146, 726, 332); k.closePath(); })],
+    ['Curls', 4, c => blob(c, '#7A4B2A', k => { [[350, 252, 58], [430, 204, 62], [512, 188, 64], [594, 204, 62], [674, 252, 58], [318, 322, 42], [706, 322, 42]].forEach(p => { k.moveTo(p[0] + p[2], p[1]); k.arc(p[0], p[1], p[2], 0, 7); }); })],
+    ['Side part', 4, c => blob(c, '#1F7A8C', k => { k.moveTo(298, 346); k.bezierCurveTo(286, 150, 610, 126, 728, 256); k.lineTo(728, 336); k.bezierCurveTo(640, 250, 470, 250, 298, 346); k.closePath(); })],
+    ['Spikes', 3, c => blob(c, '#F2C94C', k => { k.moveTo(300, 330); [[330, 168], [404, 250], [452, 118], [512, 236], [572, 118], [620, 250], [694, 168], [724, 330]].forEach(p => k.lineTo(p[0], p[1])); k.closePath(); })],
+    ['Mohawk', 2, c => blob(c, '#FF4D6D', k => rr(k, 460, 92, 104, 196, 48))],
+    ['Bun', 2, c => blob(c, '#C2477F', k => { k.moveTo(574, 150); k.arc(512, 150, 62, 0, 7); k.moveTo(318, 300); k.bezierCurveTo(330, 170, 694, 170, 706, 300); k.closePath(); })]
+  ]],
+  ['Eyes', 100, [
+    ['Round', 5, c => { eye(c, 430, 345, 38, 15); eye(c, 594, 345, 38, 15); }],
+    ['Wide', 3, c => { eye(c, 430, 345, 48, 9); eye(c, 594, 345, 48, 9); }],
+    ['Side eye', 3, c => { eye(c, 430, 345, 38, 15, 16, 4); eye(c, 594, 345, 38, 15, 16, 4); }],
+    ['Sleepy', 3, c => { [430, 594].forEach(x => { eye(c, x, 345, 38, 14, 0, 12); c.beginPath(); c.arc(x, 345, 38, Math.PI, 0); c.closePath(); c.fillStyle = INK; c.fill(); }); }],
+    ['Happy', 3, c => { arc(c, [394, 356, 430, 312, 466, 356]); arc(c, [558, 356, 594, 312, 630, 356]); }],
+    ['Wink', 2, c => { eye(c, 430, 345, 38, 15); arc(c, [558, 352, 594, 322, 630, 352]); }],
+    ['Cyclops', 1, c => eye(c, 512, 345, 58, 22)]
+  ]],
+  ['Nose', 100, [
+    ['Dots', 4, c => { disc(c, 497, 430, 7, INK); disc(c, 527, 430, 7, INK); }],
+    ['Button', 3, c => disc(c, 512, 428, 19, 'rgba(255,255,255,.35)', 8)],
+    ['Triangle', 3, c => { c.beginPath(); c.moveTo(512, 398); c.lineTo(536, 442); c.lineTo(488, 442); c.closePath(); c.fillStyle = 'rgba(10,12,30,.4)'; c.fill(); }],
+    ['Line', 2, c => { c.beginPath(); c.moveTo(512, 392); c.lineTo(512, 440); c.lineTo(534, 440); pen(c, 10); c.stroke(); }]
+  ]],
+  ['Mouth', 100, [
+    ['Smile', 5, c => arc(c, [452, 472, 512, 524, 572, 472])],
+    ['Flat', 3, c => arc(c, [462, 488, 512, 488, 562, 488])],
+    ['Smirk', 3, c => arc(c, [462, 492, 540, 502, 572, 458])],
+    ['Grin', 3, c => { c.beginPath(); rr(c, 450, 464, 124, 46, 20); c.fillStyle = '#fff'; c.fill(); pen(c, 10); c.stroke(); c.beginPath(); [481, 512, 543].forEach(x => { c.moveTo(x, 466); c.lineTo(x, 508); }); pen(c, 6); c.stroke(); }],
+    ['Open', 2, c => { c.beginPath(); c.ellipse(512, 490, 42, 30, 0, 0, 7); c.fillStyle = INK; c.fill(); c.beginPath(); c.ellipse(512, 504, 22, 12, 0, 0, 7); c.fillStyle = '#FF7A90'; c.fill(); }]
+  ]],
+  ['Head', 45, [
+    ['Antenna', 3, c => { c.beginPath(); c.moveTo(512, 204); c.lineTo(512, 112); pen(c, 12); c.stroke(); disc(c, 512, 92, 24, '#FF4D6D', 10); }],
+    ['Horns', 3, c => both(c, k => { k.beginPath(); k.moveTo(356, 236); k.quadraticCurveTo(296, 152, 330, 88); k.quadraticCurveTo(384, 150, 424, 208); k.closePath(); k.fillStyle = '#F3EAD3'; k.fill(); pen(k, 10); k.stroke(); })],
+    ['Bolts', 2, c => both(c, k => { k.beginPath(); rr(k, 274, 352, 46, 62, 8); k.fillStyle = '#9AA3B5'; k.fill(); pen(k, 10); k.stroke(); })],
+    ['Halo', 1, c => { c.beginPath(); c.ellipse(512, 132, 132, 34, 0, 0, 7); pen(c, 26); c.stroke(); pen(c, 12, '#F2B705'); c.stroke(); }]
+  ]],
+  ['Clothes', 90, [
+    ['Tee', 4, garment('#F4F1EA', c => { c.beginPath(); rr(c, 560, 850, 86, 76, 8); pen(c, 8); c.stroke(); })],
+    ['Stripes', 4, garment('#F4F1EA', c => { c.fillStyle = '#24407A'; for (let y = 760; y < 1040; y += 68) c.fillRect(0, y, 1024, 32); })],
+    ['Hoodie', 3, garment('#E4572E', c => { c.beginPath(); c.moveTo(470, 790); c.lineTo(470, 900); c.moveTo(554, 790); c.lineTo(554, 900); pen(c, 10, '#F4F1EA'); c.stroke(); c.beginPath(); rr(c, 402, 930, 220, 120, 20); pen(c, 8); c.stroke(); })],
+    ['Overalls', 3, garment('#F2C94C', c => { c.fillStyle = '#3F6DB5'; c.beginPath(); rr(c, 392, 812, 240, 300, 16); c.fill(); pen(c, 10); c.stroke(); c.fillStyle = '#3F6DB5'; c.fillRect(0, 960, 1024, 80); c.beginPath(); c.moveTo(404, 824); c.lineTo(330, 690); c.moveTo(620, 824); c.lineTo(694, 690); pen(c, 34); c.stroke(); pen(c, 22, '#3F6DB5'); c.stroke(); })],
+    ['Suit', 2, garment('#232838', c => { c.beginPath(); c.moveTo(432, 700); c.lineTo(592, 700); c.lineTo(512, 930); c.closePath(); c.fillStyle = '#F4F1EA'; c.fill(); c.beginPath(); c.moveTo(512, 792); c.lineTo(534, 900); c.lineTo(512, 936); c.lineTo(490, 900); c.closePath(); c.fillStyle = '#D4006A'; c.fill(); c.beginPath(); c.moveTo(418, 740); c.lineTo(512, 940); c.lineTo(606, 740); pen(c, 8, '#4A5066'); c.stroke(); })]
+  ]],
+  ['Body type', 100, [
+    ['Smooth', 5, c => onFigure(c, shade)],
+    ['Freckled', 3, c => onFigure(c, k => { shade(k); k.fillStyle = 'rgba(70,25,10,.38)'; [[388, 430], [410, 452], [372, 458], [636, 430], [614, 452], [652, 458], [330, 720], [352, 742], [694, 720], [672, 742]].forEach(p => { k.beginPath(); k.arc(p[0], p[1], 7, 0, 7); k.fill(); }); })],
+    ['Striped', 2, c => onFigure(c, k => { shade(k); k.fillStyle = 'rgba(10,12,30,.3)'; both(k, q => { [292, 352, 412].forEach(y => { q.beginPath(); q.moveTo(312, y); q.lineTo(374, y + 13); q.lineTo(312, y + 28); q.fill(); }); [744, 814, 884, 954].forEach(y => { q.beginPath(); q.moveTo(252, y); q.lineTo(350, y + 16); q.lineTo(252, y + 34); q.fill(); }); }); })],
+    ['Patched', 2, c => onFigure(c, k => { shade(k); k.fillStyle = 'rgba(255,255,255,.42)'; k.beginPath(); k.ellipse(598, 346, 96, 86, 0, 0, 7); k.fill(); k.beginPath(); k.ellipse(400, 900, 140, 110, 0, 0, 7); k.fill(); })],
+    ['Plated', 1, c => onFigure(c, k => { shade(k); k.beginPath(); k.moveTo(312, 286); k.lineTo(712, 286); k.moveTo(512, 700); k.lineTo(512, 1024); pen(k, 6, 'rgba(10,12,30,.38)'); k.stroke(); k.fillStyle = 'rgba(10,12,30,.38)'; [[352, 262], [672, 262], [300, 724], [724, 724]].forEach(p => { k.beginPath(); k.arc(p[0], p[1], 9, 0, 7); k.fill(); }); })]
+  ]],
+  ['Body colour', 100, [
+    ['Clay', 4, skin('#D98E6A')], ['Sand', 4, skin('#EBC79E')], ['Umber', 3, skin('#8A5A44')], ['Moss', 2, skin('#7FA36B')], ['Sky', 2, skin('#6FA8DC')], ['Violet', 1, skin('#9B7FD1')]
+  ]],
+  ['Background', 100, [
+    ['Paper', 4, bg('#EDE7DA')], ['Mint', 3, bg('#BFE5D2')], ['Sky', 3, bg('#BBD9F5')], ['Peach', 3, bg('#F7CDB6')], ['Lilac', 3, bg('#D6CBF1')], ['Lemon', 2, bg('#F6E7A1')],
+    ['Night', 1, c => { c.fillStyle = '#1F2544'; c.fillRect(0, 0, 1024, 1024); c.fillStyle = 'rgba(255,255,255,.08)'; c.beginPath(); c.arc(512, 430, 330, 0, 7); c.fill(); c.fillStyle = '#F6E7A1'; [[120, 140, 6], [250, 80, 4], [860, 120, 7], [930, 300, 4], [90, 420, 5], [800, 520, 4], [170, 640, 4], [900, 700, 6], [700, 70, 4]].forEach(p => { c.beginPath(); c.arc(p[0], p[1], p[2], 0, 7); c.fill(); }); }]
+  ]]
+];
+function loadSample() {
+  resetProject(false);
+  for (const [name, chance, traits] of SAMPLE) {
+    const L = mkLayer(name, chance);
+    for (const [tn, weight, draw] of traits) { const t = mkTrait({name: tn, weight, draw, w: 1024, h: 1024}); t.layer = L; L.traits.push(t); }
+    state.layers.push(L);
+  }
+  const by = n => state.layers.find(L => L.name === n), tr = (L, n) => L.traits.find(t => t.name === n);
+  state.rules.push({id: uid(), a: {layer: by('Accessories').id, gid: 0, tid: tr(by('Accessories'), 'Headphones').id}, b: {layer: by('Head').id, gid: 0, tid: tr(by('Head'), 'Halo').id}});
+  state.isSample = true;
+  state.settings.name = 'Sample Collection'; state.settings.size = 100; state.settings.seed = 'traitstack';
+  recomputeCanvas();
+  state.settings.outW = 1024; state.settings.scaling = 'smooth';
+  for (const L of state.layers) state.preview.set(L.id, L.traits[0]);
+  state.preview.set(by('Head').id, null);
+  state.preview.set(by('Accessories').id, tr(by('Accessories'), 'Glasses'));
+  syncSettingsForm();
+  afterChange();
+  generate(true);
+}
+async function traitBlob(t) {
+  if (!t.blob) { const c = mkCanvas(t.w, t.h); t.draw(c.getContext('2d')); t.blob = await canvasBlob(c); }
+  return t.blob;
+}
+
+/* ================= layers panel ================= */
+function shareOf(L) {
+  const out = new Map(), chance = clamp(L.chance, 0, 100) / 100;
+  const gs = groupsOf(L).map(x => ({x, live: x.traits.filter(t => t.weight > 0 && !t.broken)})).filter(y => y.live.length && y.x.weight > 0);
+  const gsum = gs.reduce((a, y) => a + y.x.weight, 0);
+  for (const y of gs) {
+    const sum = y.live.reduce((a, t) => a + t.weight, 0), gp = chance * y.x.weight / gsum;
+    if (y.x.g) out.set('g' + y.x.g.id, gp);
+    for (const t of y.live) out.set(t.id, gp * t.weight / sum);
+  }
+  return out;
+}
+function traitNode(t) {
+  const img = h('img', {alt: '', draggable: false});
+  if (t.thumb) img.src = t.thumb;
+  const pct = h('span', {class: 'tpct'});
+  const node = h('div', {class: 'trait' + (state.sel.has(t.id) ? ' sel' : '') + (t.broken ? ' bad' : ''), data: {trait: t.id}},
+    h('button', {class: 'tthumb', type: 'button', draggable: true, title: 'Show in the preview', 'aria-label': `Show ${t.name} in the preview`, data: {act: 'show'}}, img),
+    h('input', {type: 'checkbox', class: 'tsel', id: 'ts' + t.id, checked: state.sel.has(t.id), 'aria-label': `Select ${t.name}`, data: {act: 'sel'}}),
+    (t.w !== state.canvas.w || t.h !== state.canvas.h) ? h('span', {class: 'tflag', title: `This file is ${t.w} × ${t.h} px. It will be stretched to ${state.canvas.w} × ${state.canvas.h}.`, text: `${t.w}×${t.h}`}) : null,
+    h('input', {type: 'text', class: 'tname', id: 'tn' + t.id, value: t.name, 'aria-label': 'Trait name', spellcheck: false, data: {act: 'tname'}}),
+    h('div', {class: 'trar'}, h('input', {type: 'number', class: 'tw', id: 'tw' + t.id, min: '0', step: '1', value: String(t.weight), 'aria-label': `Weight of ${t.name}`, title: 'Weight: higher means more common', data: {act: 'weight'}}), pct));
+  if (t.src) node.title = 'From ' + t.src;
+  tiles.set(t.id, {node, img, pct});
+  if (!t.thumb && !t.thumbing && !t.broken) { if (thumbIO && traitsMap.size > 300) thumbIO.observe(node); else thumbQ.push(() => makeThumb(t)); }
+  return node;
+}
+function layerNode(L, idx) {
+  const n = state.layers.length, tag = n > 1 ? (idx === 0 ? 'Front' : idx === n - 1 ? 'Back' : '') : '';
+  const grouped = L.groups.length > 0;
+  const body = h('div', {class: 'lbody'});
+  if (!L.traits.length && !grouped) body.append(h('p', {class: 'empty', text: 'No traits yet. Drop PNGs here.'}));
+  else for (const x of groupsOf(L)) {
+    if (grouped) body.append(h('div', {class: 'ghead', data: x.g ? {group: x.g.id} : {}},
+      x.g ? h('input', {type: 'text', class: 'gname', id: 'gn' + x.g.id, value: x.g.name, 'aria-label': 'Group name', spellcheck: false, data: {act: 'gname'}}) : h('b', {text: 'Ungrouped'}),
+      h('span', {text: count(x.traits.length, 'trait')}),
+      x.g ? h('label', {htmlFor: 'gw' + x.g.id}, 'Weight ', h('input', {type: 'number', id: 'gw' + x.g.id, min: '0', step: '1', value: String(x.g.weight), data: {act: 'gweight'}})) : null,
+      x.g ? h('span', {class: 'mono gpct', data: {gp: x.g.id}}) : null,
+      x.traits.length ? h('button', {class: 'link', type: 'button', text: 'Select group', data: {act: 'selgroup', gid: x.g ? x.g.id : 0}}) : null));
+    if (x.traits.length) body.append(h('div', {class: 'traits'}, x.traits.map(traitNode)));
+    else body.append(h('p', {class: 'empty', text: 'No traits in this group yet.'}));
+  }
+  return h('section', {class: 'layer' + (L.open ? '' : ' closed'), data: {layer: L.id}},
+    h('header', {class: 'lhead'},
+      h('span', {class: 'grip', draggable: true, title: 'Drag to restack'}, icon('grip')),
+      h('span', {class: 'z', title: 'Position in the stack', text: String(n - idx).padStart(2, '0')}),
+      h('input', {type: 'text', class: 'lname', id: 'ln' + L.id, value: L.name, 'aria-label': 'Layer name', spellcheck: false, data: {act: 'lname'}}),
+      h('span', {class: 'lbtns'},
+        tag ? h('span', {class: 'ztag', text: tag}) : null,
+        h('button', {class: 'btn icon', type: 'button', title: 'Move forward', 'aria-label': `Move ${L.name} forward`, disabled: idx === 0, data: {act: 'up'}}, icon('up')),
+        h('button', {class: 'btn icon', type: 'button', title: 'Move back', 'aria-label': `Move ${L.name} back`, disabled: idx === n - 1, data: {act: 'down'}}, icon('down')),
+        h('button', {class: 'btn icon tog', type: 'button', title: L.open ? 'Collapse' : 'Expand', 'aria-label': `${L.open ? 'Collapse' : 'Expand'} ${L.name}`, 'aria-expanded': String(L.open), data: {act: 'toggle'}}, icon('chev'))),
+      h('div', {class: 'lmeta'},
+        h('span', {class: 'lcount', text: count(L.traits.length, 'trait')}),
+        h('label', {htmlFor: 'lc' + L.id}, 'On ', h('input', {type: 'number', id: 'lc' + L.id, min: '0', max: '100', step: '1', value: String(L.chance), data: {act: 'chance'}}), ' % of tokens'),
+        grouped ? h('label', {htmlFor: 'lg' + L.id, title: 'Leave empty to keep the group out of the metadata'}, 'Group attribute ', h('input', {type: 'text', id: 'lg' + L.id, value: L.groupAttr, placeholder: 'not written', spellcheck: false, data: {act: 'gattr'}})) : null,
+        h('span', {class: 'lacts'},
+          h('button', {class: 'link', type: 'button', text: 'Add PNGs', data: {act: 'add'}}),
+          L.traits.length ? h('button', {class: 'link', type: 'button', text: 'Select all', data: {act: 'selall'}}) : null,
+          grouped ? h('button', {class: 'link', type: 'button', text: 'Split groups into layers', data: {act: 'split'}}) : null,
+          h('button', {class: 'link', type: 'button', text: 'Delete layer', data: {act: 'del'}})))),
+    body);
+}
+function unsortedNode() {
+  const srcs = new Map();
+  for (const t of state.unsorted) if (t.src) srcs.set(t.src, (srcs.get(t.src) || 0) + 1);
+  const chips = [...srcs.entries()].slice(0, 6).map(([s, c]) => h('button', {class: 'link', type: 'button', text: `Make layer "${s}" (${c})`, data: {act: 'mklayer', src: s}}));
+  return h('section', {class: 'layer unsorted', data: {layer: '0'}},
+    h('header', {class: 'lhead'},
+      h('span', {class: 'tag', text: 'Unsorted'}),
+      h('span', {class: 'static', text: `${count(state.unsorted.length, 'file')} ${state.unsorted.length === 1 ? 'needs' : 'need'} a layer`}),
+      h('div', {class: 'lmeta'}, h('span', {text: 'Select files and choose Move to, or drag them onto a layer.'}),
+        h('span', {class: 'lacts'}, h('button', {class: 'link', type: 'button', text: 'Select all', data: {act: 'selall'}}), chips))),
+    h('div', {class: 'lbody'}, h('div', {class: 'traits'}, state.unsorted.map(traitNode))));
+}
+function renderNotes() {
+  E.importNotes.replaceChildren(...state.notes.map((n, i) => h('div', {class: 'note-row'}, h('span', {class: 'tag', text: 'Import'}), h('span', {text: n}),
+    h('button', {class: 'link', type: 'button', text: 'Dismiss', onclick: () => { state.notes.splice(i, 1); renderNotes(); }}))));
+}
+function renderLayers() {
+  tiles.clear();
+  if (thumbIO) thumbIO.disconnect();
+  const frag = document.createDocumentFragment();
+  if (state.unsorted.length) frag.append(unsortedNode());
+  state.layers.forEach((L, i) => frag.append(layerNode(L, i)));
+  if (!state.layers.length) frag.append(h('p', {class: 'empty', text: 'No layers yet. Drop a ZIP above or add a layer.'}));
+  E.layersBody.replaceChildren(frag);
+  E.sampleNote.hidden = !state.isSample;
+  renderNotes();
+  E.hero.classList.toggle('compact', !state.isSample && allTraits().length > 0);
+  document.body.classList.toggle('px', isPixel());
+  E.foldAll.textContent = state.layers.some(L => L.open) ? 'Collapse all' : 'Expand all';
+  E.foldAll.hidden = !state.layers.length;
+  updateReadouts(); updateSelbar(); syncProofMarks();
+}
+function updateReadouts() {
+  let nt = 0, nl = 0, off = 0;
+  for (const L of state.layers) {
+    const share = shareOf(L);
+    if (L.traits.length) nl++;
+    for (const t of L.traits) {
+      nt++;
+      if (t.w !== state.canvas.w || t.h !== state.canvas.h) off++;
+      const ref = tiles.get(t.id);
+      if (ref) { ref.pct.textContent = fmtPct(share.get(t.id) || 0); ref.node.classList.toggle('off', !(share.get(t.id) > 0)); }
+    }
+    for (const g of L.groups) { const el = E.layersBody.querySelector(`[data-gp="${g.id}"]`); if (el) el.textContent = fmtPct(share.get('g' + g.id) || 0) + ' of tokens'; }
+  }
+  for (const t of state.unsorted) if (t.w !== state.canvas.w || t.h !== state.canvas.h) off++;
+  E.layersInfo.textContent = nt ? `${count(nl, 'layer')} with art · ${count(nt, 'trait')} · canvas ${fmt(state.canvas.w)} × ${fmt(state.canvas.h)} px` : 'Nothing loaded yet.';
+  E.mismatch.hidden = !off;
+  if (off) E.mismatch.replaceChildren(h('span', {class: 'tag', text: 'Size'}), h('span', {text: `${count(off, 'file')} ${off === 1 ? 'is' : 'are'} not ${state.canvas.w} × ${state.canvas.h} px like the rest and will be stretched to fit. Re-export ${off === 1 ? 'it' : 'them'} at the canvas size for sharp results.`}));
+  updateGenUi();
+}
+function updateSelbar() {
+  for (const id of [...state.sel]) if (!traitsMap.has(id)) state.sel.delete(id);
+  const n = state.sel.size;
+  E.selbar.hidden = !n;
+  if (!n) return;
+  E.selCount.textContent = fmt(n);
+  const opts = [h('option', {value: '', text: 'Choose…'})];
+  for (const L of state.layers) {
+    if (L.groups.length) for (const g of L.groups) opts.push(h('option', {value: `L:${L.id}:${g.id}`, text: `${L.name} · ${g.name}`}));
+    else opts.push(h('option', {value: `L:${L.id}:0`, text: L.name}));
+  }
+  opts.push(h('option', {value: 'new', text: 'New layer'}), h('option', {value: 'unsorted', text: 'Unsorted'}));
+  E.selMove.replaceChildren(...opts);
+}
+function setSel(t, on) {
+  if (on) state.sel.add(t.id); else state.sel.delete(t.id);
+  const ref = tiles.get(t.id);
+  if (ref) { ref.node.classList.toggle('sel', on); const cb = ref.node.querySelector('.tsel'); if (cb) cb.checked = on; }
+}
+function syncProofMarks() {
+  const on = new Set();
+  for (const t of state.preview.values()) if (t) on.add(t.id);
+  for (const [id, ref] of tiles) ref.node.classList.toggle('inproof', on.has(id));
+}
+const layerOfNode = n => { const s = n.closest('[data-layer]'); return s ? layerById(+s.dataset.layer) : null; };
+const traitOfNode = n => { const s = n.closest('[data-trait]'); return s ? traitsMap.get(+s.dataset.trait) : null; };
+let addTarget = null;
+
+E.layersBody.addEventListener('click', e => {
+  const b = e.target.closest('[data-act]');
+  if (!b || b.tagName === 'INPUT') return;
+  const act = b.dataset.act, L = layerOfNode(b), inUnsorted = !!b.closest('.unsorted');
+  if (act === 'show') {
+    const t = traitOfNode(b);
+    if (!t || !t.layer) return;
+    state.preview.set(t.layer.id, state.preview.get(t.layer.id) === t ? null : t);
+    syncProofMarks(); schedulePreview();
+  } else if (act === 'up' || act === 'down') {
+    const i = state.layers.indexOf(L), j = act === 'up' ? i - 1 : i + 1;
+    if (i < 0 || j < 0 || j >= state.layers.length) return;
+    state.layers.splice(i, 1); state.layers.splice(j, 0, L);
+    renderLayers(); schedulePreview(); refreshGallery();
+    const again = E.layersBody.querySelector(`[data-layer="${L.id}"] [data-act="${act}"]`), other = E.layersBody.querySelector(`[data-layer="${L.id}"] [data-act="${act === 'up' ? 'down' : 'up'}"]`);
+    (again && !again.disabled ? again : other).focus();
+  } else if (act === 'toggle') {
+    L.open = !L.open;
+    const sec = b.closest('.layer');
+    sec.classList.toggle('closed', !L.open); b.setAttribute('aria-expanded', String(L.open)); b.title = L.open ? 'Collapse' : 'Expand';
+    E.foldAll.textContent = state.layers.some(x => x.open) ? 'Collapse all' : 'Expand all';
+  } else if (act === 'add') {
+    addTarget = L; E.layerInput.value = ''; E.layerInput.click();
+  } else if (act === 'selall') {
+    const list = inUnsorted ? state.unsorted : L.traits, all = list.every(t => state.sel.has(t.id));
+    list.forEach(t => setSel(t, !all)); updateSelbar();
+  } else if (act === 'selgroup') {
+    const gid = +b.dataset.gid, ids = new Set(L.groups.map(g => g.id));
+    const list = L.traits.filter(t => (gid ? t.gid === gid : !ids.has(t.gid))), all = list.every(t => state.sel.has(t.id));
+    list.forEach(t => setSel(t, !all)); updateSelbar();
+  } else if (act === 'del') {
+    withUndo(L.traits.length ? `Deleted ${L.name}. Its ${count(L.traits.length, 'file')} moved to Unsorted.` : `Deleted ${L.name}.`, () => {
+      moveTraits(L.traits.slice(), null, null);
+      state.layers = state.layers.filter(x => x !== L);
+    });
+  } else if (act === 'split') {
+    withUndo(`Split ${L.name} into ${count(L.groups.length, 'layer')}.`, () => {
+      const i = state.layers.indexOf(L), made = [];
+      for (const x of groupsOf(L)) {
+        if (!x.g) continue;
+        const N = mkLayer(`${L.name} (${x.g.name})`, L.chance);
+        x.traits.forEach(t => { t.layer = N; t.gid = 0; N.traits.push(t); });
+        for (const r of state.rules) for (const s of [r.a, r.b]) if (s.layer === L.id && (s.gid === x.g.id || (s.tid && N.traits.some(t => t.id === s.tid)))) { s.layer = N.id; s.gid = 0; }
+        made.push(N);
+      }
+      L.traits = L.traits.filter(t => t.layer === L); L.groups = []; L.groupAttr = '';
+      state.layers.splice(i, L.traits.length ? 0 : 1, ...made);
+    });
+  } else if (act === 'mklayer') {
+    const src = b.dataset.src, list = state.unsorted.filter(t => t.src === src);
+    let N = state.layers.find(x => squash(x.name) === squash(src));
+    if (!N) { N = mkLayer(src, OPTIONAL.test(src) ? 30 : 100); state.layers.unshift(N); }
+    moveTraits(list, N, null); afterChange();
+  }
+});
+E.layersBody.addEventListener('input', e => {
+  const el = e.target, act = el.dataset.act;
+  if (!act) return;
+  const L = layerOfNode(el);
+  if (act === 'lname') { if (el.value.trim()) { L.name = el.value.trim(); renderPicks(); } }
+  else if (act === 'chance') { L.chance = clamp(parseFloat(el.value) || 0, 0, 100); markStale(); updateReadouts(); }
+  else if (act === 'tname') { const t = traitOfNode(el); if (t && el.value.trim()) { t.name = el.value.trim(); renderPicks(); } }
+  else if (act === 'weight') { const t = traitOfNode(el); if (t) { t.weight = Math.max(0, parseFloat(el.value) || 0); markStale(); updateReadouts(); } }
+  else if (act === 'gattr') { L.groupAttr = el.value.trim(); }
+  else if (act === 'gname' || act === 'gweight') {
+    const g = L.groups.find(x => x.id === +el.closest('[data-group]').dataset.group);
+    if (!g) return;
+    if (act === 'gname') { if (el.value.trim()) g.name = el.value.trim(); }
+    else { g.weight = Math.max(0, parseFloat(el.value) || 0); markStale(); updateReadouts(); }
+  }
+});
+E.layersBody.addEventListener('change', e => {
+  const el = e.target, act = el.dataset.act;
+  if (act === 'sel') { const t = traitOfNode(el); if (t) { setSel(t, el.checked); updateSelbar(); } }
+  else if (act === 'lname') { const L = layerOfNode(el); if (!el.value.trim()) el.value = L.name; renderRules(); renderResultsBody(); updateSelbar(); }
+  else if (act === 'tname') { const t = traitOfNode(el); if (t && !el.value.trim()) el.value = t.name; renderRules(); renderResultsBody(); }
+  else if (act === 'gname') { renderRules(); renderResultsBody(); updateSelbar(); }
+  else if (act === 'gattr') { renderResultsBody(); }
+  else if (act === 'chance') { const L = layerOfNode(el); el.value = String(L.chance); }
+});
+E.layerInput.addEventListener('change', () => {
+  const files = Array.from(E.layerInput.files || []).map(f => ({path: f.name, file: f}));
+  if (addTarget && files.length) importSources({files, dirs: []}, addTarget);
+});
+E.foldAll.addEventListener('click', () => {
+  const open = state.layers.some(L => L.open);
+  state.layers.forEach(L => { L.open = !open; });
+  renderLayers();
+});
+E.addLayer.addEventListener('click', () => {
+  const L = mkLayer('New layer');
+  state.layers.unshift(L); afterChange();
+  const inp = $('ln' + L.id);
+  if (inp) { inp.focus(); inp.select(); }
+});
+
+/* selection bar */
+E.selMove.addEventListener('change', () => {
+  const v = E.selMove.value, list = [...state.sel].map(id => traitsMap.get(id)).filter(Boolean);
+  if (!v || !list.length) return;
+  let L = null, G = null;
+  if (v === 'new') { L = mkLayer('New layer'); state.layers.unshift(L); }
+  else if (v !== 'unsorted') { const p = v.split(':'); L = layerById(+p[1]); G = L && L.groups.find(g => g.id === +p[2]) || null; if (!L) return; }
+  moveTraits(list, L, G);
+  state.sel.clear(); afterChange();
+  if (v === 'new') { const inp = $('ln' + L.id); if (inp) { inp.focus(); inp.select(); } }
+});
+E.selWeightSet.addEventListener('click', () => {
+  const w = parseFloat(E.selWeight.value);
+  if (!(w >= 0)) { E.selWeight.focus(); return; }
+  for (const id of state.sel) { const t = traitsMap.get(id); if (t) t.weight = w; }
+  markStale(); renderLayers();
+});
+E.selDelete.addEventListener('click', () => {
+  const list = [...state.sel].map(id => traitsMap.get(id)).filter(Boolean);
+  if (list.length) withUndo(`Deleted ${count(list.length, 'file')}.`, () => removeTraits(list));
+});
+E.selClear.addEventListener('click', () => { state.sel.clear(); renderLayers(); });
+
+/* rules */
+const selKey = s => `${s.layer}:${s.gid || 0}:${s.tid || 0}`;
+function ruleSelect(r, side) {
+  const cur = selKey(r[side]);
+  const sel = h('select', {id: `rule${r.id}${side}`, 'aria-label': side === 'a' ? 'First side of the rule' : 'Second side of the rule', data: {act: 'rule', side}});
+  for (const L of state.layers) {
+    if (!L.traits.length && !L.groups.length && r[side].layer !== L.id) continue;
+    const og = h('optgroup', {label: L.name});
+    const add = (v, text) => og.append(h('option', {value: v, text, selected: v === cur}));
+    add(`${L.id}:0:0`, `Any ${L.name}`);
+    for (const g of L.groups) add(`${L.id}:${g.id}:0`, `Group: ${g.name}`);
+    for (const t of L.traits) { const gn = groupName(t); add(`${L.id}:0:${t.id}`, gn ? `${t.name} (${gn})` : t.name); }
+    sel.append(og);
+  }
+  return sel;
+}
+function renderRules() {
+  E.ruleList.replaceChildren(...state.rules.map(r => h('div', {class: 'rule', data: {rule: r.id}}, ruleSelect(r, 'a'), h('span', {class: 'nv', text: 'never with'}), ruleSelect(r, 'b'),
+    h('button', {class: 'btn icon', type: 'button', title: 'Remove rule', 'aria-label': 'Remove rule', data: {act: 'rmrule'}}, icon('x')))));
+  E.addRule.disabled = state.layers.filter(L => L.traits.length || L.groups.length).length < 2;
+}
+E.ruleList.addEventListener('change', e => {
+  const el = e.target;
+  if (el.dataset.act !== 'rule') return;
+  const r = state.rules.find(x => x.id === +el.closest('[data-rule]').dataset.rule), p = el.value.split(':').map(Number);
+  if (!r) return;
+  r[el.dataset.side] = {layer: p[0], gid: p[1], tid: p[2]};
+  markStale(); updateGenUi();
+});
+E.ruleList.addEventListener('click', e => {
+  const b = e.target.closest('[data-act="rmrule"]');
+  if (!b) return;
+  state.rules = state.rules.filter(x => x.id !== +b.closest('[data-rule]').dataset.rule);
+  markStale(); renderRules(); updateGenUi();
+});
+E.addRule.addEventListener('click', () => {
+  const ls = state.layers.filter(L => L.traits.length || L.groups.length);
+  if (ls.length < 2) return;
+  state.rules.push({id: uid(), a: {layer: ls[0].id, gid: 0, tid: 0}, b: {layer: ls[1].id, gid: 0, tid: 0}});
+  markStale(); renderRules(); updateGenUi();
+});
+
+/* drag and drop */
+let drag = null, veilTimer = 0, marked = null;
+const hasFiles = e => !!e.dataTransfer && Array.from(e.dataTransfer.types || []).includes('Files');
+function mark(node, cls) {
+  if (marked && (marked.node !== node || marked.cls !== cls)) marked.node.classList.remove(marked.cls);
+  marked = node ? {node, cls} : null;
+  if (node) node.classList.add(cls);
+}
+const endDragUi = () => { document.body.classList.remove('dragging'); mark(null); };
+const layerSecOf = el => (el instanceof Element ? el.closest('.layer[data-layer]') : null);
+E.layersBody.addEventListener('dragstart', e => {
+  const el = e.target instanceof Element ? e.target : null;
+  if (!el) return;
+  const grip = el.closest('.grip'), th = el.closest('.tthumb');
+  if (grip) {
+    const sec = grip.closest('.layer');
+    drag = {type: 'layer', id: +sec.dataset.layer};
+    if (e.dataTransfer.setDragImage) e.dataTransfer.setDragImage(sec.querySelector('.lhead'), 20, 16);
+  } else if (th) {
+    const id = +th.closest('.trait').dataset.trait;
+    drag = {type: 'traits', ids: state.sel.has(id) ? [...state.sel] : [id]};
+  } else return;
+  e.dataTransfer.effectAllowed = 'move';
+  try { e.dataTransfer.setData('text/plain', 'traitstack'); } catch (err) { /* some browsers refuse custom data */ }
+});
+window.addEventListener('dragend', () => { drag = null; endDragUi(); });
+window.addEventListener('dragover', e => {
+  const sec = layerSecOf(e.target);
+  if (hasFiles(e)) {
+    e.preventDefault();
+    e.dataTransfer.dropEffect = 'copy';
+    document.body.classList.add('dragging');
+    clearTimeout(veilTimer); veilTimer = setTimeout(endDragUi, 200);
+    const L = sec && sec.dataset.layer !== '0' ? layerById(+sec.dataset.layer) : null;
+    E.veilText.textContent = L ? `Drop to add to ${L.name}` : 'Drop to import';
+    mark(L ? sec : null, 'drop-into');
+  } else if (drag) {
+    if (!sec) { mark(null); return; }
+    if (drag.type === 'layer') {
+      if (sec.dataset.layer === '0') { mark(null); return; }
+      e.preventDefault();
+      const r = sec.getBoundingClientRect(), after = e.clientY > r.top + r.height / 2;
+      drag.over = +sec.dataset.layer; drag.after = after;
+      mark(sec, after ? 'drop-after' : 'drop-before');
+    } else { e.preventDefault(); drag.over = +sec.dataset.layer; mark(sec, 'drop-into'); }
+  }
+});
+window.addEventListener('drop', e => {
+  const sec = layerSecOf(e.target);
+  if (hasFiles(e)) {
+    e.preventDefault(); endDragUi();
+    const L = sec && sec.dataset.layer !== '0' ? layerById(+sec.dataset.layer) : null;
+    filesFromDrop(e.dataTransfer).then(input => importSources(input, L));
+  } else if (drag && sec) {
+    e.preventDefault();
+    const d = drag;
+    drag = null; endDragUi();
+    if (d.type === 'layer') {
+      const L = layerById(d.id), T = layerById(+sec.dataset.layer);
+      if (!L || !T || L === T) return;
+      state.layers = state.layers.filter(x => x !== L);
+      state.layers.splice(state.layers.indexOf(T) + (d.after ? 1 : 0), 0, L);
+      renderLayers(); schedulePreview(); refreshGallery();
+    } else {
+      const T = sec.dataset.layer === '0' ? null : layerById(+sec.dataset.layer);
+      const list = d.ids.map(id => traitsMap.get(id)).filter(t => t && t.layer !== T);
+      if (!list.length) return;
+      moveTraits(list, T, null); state.sel.clear(); afterChange();
+    }
+  }
+});
+E.pickFiles.addEventListener('click', () => { E.fileInput.value = ''; E.fileInput.click(); });
+E.pickFolder.addEventListener('click', () => { E.dirInput.value = ''; E.dirInput.click(); });
+E.fileInput.addEventListener('change', () => importSources({files: Array.from(E.fileInput.files || []).map(f => ({path: f.name, file: f})), dirs: []}, null));
+E.dirInput.addEventListener('change', () => importSources({files: Array.from(E.dirInput.files || []).map(f => ({path: f.webkitRelativePath || f.name, file: f})), dirs: []}, null));
+if (!('webkitdirectory' in HTMLInputElement.prototype)) E.pickFolder.hidden = true;
+E.btnSample.addEventListener('click', () => { if (!state.busy && !state.exporting) loadSample(); });
+E.btnReset.addEventListener('click', () => {
+  if (state.busy || state.exporting) return;
+  resetProject(true); state.isSample = false;
+  const s = savedSettings();
+  state.settings.name = s.name || 'My Collection';
+  afterChange(); syncSettingsForm(); renderResults();
+  toast('Cleared. Drop a ZIP, or sort PNGs into the empty layers.');
+});
+
+/* ================= preview ================= */
+let pvGen = 0, pvRaf = 0;
+function schedulePreview() { cancelAnimationFrame(pvRaf); pvRaf = requestAnimationFrame(renderPreview); }
+async function renderPreview() {
+  const gen = ++pvGen;
+  renderPicks();
+  const picks = backToFront().map(L => state.preview.get(L.id)).filter(Boolean);
+  const boxW = Math.max(120, E.proofStage.clientWidth - 32), {w, h: hh} = state.canvas;
+  const cssW = Math.min(boxW, Math.max(160, Math.min(window.innerHeight * 0.62, 560)) * w / hh);
+  const d = viewDims(cssW);
+  E.proof.style.width = Math.round(cssW) + 'px';
+  try { await paint(picks, E.proof, d.W, d.H, d.smooth, () => gen === pvGen); } catch (err) { /* a failed layer is flagged on its tile */ }
+}
+function renderPicks() {
+  const ls = state.layers.filter(L => L.traits.length);
+  E.picks.replaceChildren(...ls.map(L => { const t = state.preview.get(L.id); return h('li', null, h('span', {class: 'k', text: L.name}), h('span', {class: 'v' + (t ? '' : ' none'), text: t ? t.name : 'None'})); }));
+  E.proofEmpty.hidden = ls.length > 0;
+}
+E.shuffle.addEventListener('click', () => {
+  const sm = buildSampler();
+  if (!sm.acts.length) return;
+  let p = null;
+  for (let i = 0; i < 200; i++) { p = sm.pick(Math.random); if (!sm.violates(p)) break; }
+  for (const L of state.layers) state.preview.set(L.id, null);
+  sm.acts.forEach((a, i) => state.preview.set(a.L.id, p[i]));
+  syncProofMarks(); schedulePreview();
+});
+if ('ResizeObserver' in window) new ResizeObserver(() => schedulePreview()).observe(E.proofStage);
+
+/* ================= settings ================= */
+function savedSettings() { try { return JSON.parse(localStorage.getItem(LS_KEY) || '{}') || {}; } catch (err) { return {}; } }
+function saveSettings() {
+  if (state.isSample) return;
+  const s = state.settings;
+  try { localStorage.setItem(LS_KEY, JSON.stringify({name: s.name, description: s.description, baseUri: s.baseUri, startId: s.startId})); } catch (err) { /* storage is optional */ }
+}
+function syncSettingsForm() {
+  const s = state.settings;
+  E.setName.value = s.name; E.setDesc.value = s.description; E.setSize.value = String(s.size); E.setOutW.value = String(s.outW);
+  E.setScale.value = s.scaling; E.setBase.value = s.baseUri; E.setStart.value = String(s.startId); E.setSeed.value = s.seed;
+  updateGenUi();
+}
+function readSettings() {
+  const s = state.settings;
+  s.name = E.setName.value.trim() || 'My Collection';
+  s.description = E.setDesc.value.trim();
+  s.size = clamp(Math.floor(parseFloat(E.setSize.value) || 0), 0, 1000000);
+  s.outW = clamp(Math.round(parseFloat(E.setOutW.value) || state.canvas.w), 1, 8192);
+  s.scaling = E.setScale.value === 'pixel' ? 'pixel' : 'smooth';
+  s.baseUri = E.setBase.value.trim();
+  s.startId = Math.max(0, Math.floor(parseFloat(E.setStart.value) || 0));
+  s.seed = E.setSeed.value.trim();
+}
+function updateGenUi() {
+  const s = state.settings, {w} = state.canvas, o = outDims();
+  E.nameEg.textContent = `${s.name} #${s.startId}`;
+  E.setOutH.textContent = `× ${fmt(o.H)} px`;
+  let note;
+  const cp = colourPlan();
+  if (o.W === w) note = `1:1 with your source art (${fmt(w)} px wide). Nothing is resampled, and files are saved as lossless PNG.`;
+  else if (o.W > w && isPixel()) note = o.W % w === 0 ? `Each source pixel becomes a ${o.W / w} × ${o.W / w} block with hard edges.` : `${fmt(o.W)} is not a whole multiple of ${fmt(w)}, so pixels will be uneven. Try ${fmt(w * Math.max(1, Math.round(o.W / w)))}.`;
+  else if (o.W > w) note = `Scaled up from ${fmt(w)} px, which softens edges. Use ${fmt(w)} for a 1:1 render, or Sharp pixels for pixel art.`;
+  else note = `Layers are stacked at ${fmt(w)} px first, then the finished image is scaled down to ${fmt(o.W)} px.`;
+  if (cp.tag) note += ' The colour tags in your PNGs are copied into every token.';
+  else if (cp.mixed) note += ' Your PNGs carry different colour profiles, so colours are converted to sRGB.';
+  E.scaleNote.textContent = note;
+  const sm = buildSampler(), total = sm.total;
+  E.btnGenerate.textContent = s.size > 0 ? `Generate ${count(s.size, 'token')}` : 'Generate';
+  E.combos.textContent = !sm.acts.length ? 'Add PNGs to a layer first.' : `${sm.rules.length ? 'Up to ' : ''}${fmtBig(total)} unique ${total === 1n ? 'combination' : 'combinations'} possible.`;
+}
+E.setForm.addEventListener('input', () => {
+  const px = isPixel();
+  readSettings(); saveSettings(); updateGenUi();
+  E.genMsg.hidden = true;
+  if (px !== isPixel()) { document.body.classList.toggle('px', isPixel()); schedulePreview(); refreshGallery(); }
+  renderResultsHead();
+});
+E.seedNew.addEventListener('click', () => { state.settings.seed = newSeed(); E.setSeed.value = state.settings.seed; });
+E.setForm.addEventListener('submit', e => { e.preventDefault(); generate(false); });
+E.regen.addEventListener('click', () => generate(false));
+
+/* ================= generation ================= */
+const bsearch = (cum, r) => { let lo = 0, hi = cum.length - 1; while (lo < hi) { const m = (lo + hi) >> 1; if (r < cum[m]) hi = m; else lo = m + 1; } return lo; };
+function buildSampler() {
+  const acts = [];
+  for (const L of backToFront()) {
+    const chance = clamp(L.chance, 0, 100) / 100;
+    const groups = groupsOf(L).map(x => ({weight: x.weight, traits: x.traits.filter(t => t.weight > 0 && !t.broken)})).filter(x => x.traits.length && x.weight > 0);
+    if (!groups.length || chance <= 0) continue;
+    const gcum = []; let gs = 0, n = 0;
+    for (const x of groups) { gs += x.weight; gcum.push(gs); let c = 0; x.cum = x.traits.map(t => (c += t.weight)); n += x.traits.length; }
+    acts.push({L, chance, groups, gcum, n});
+  }
+  const at = new Map(acts.map((a, i) => [a.L.id, i]));
+  const test = s => t => (!s.gid || t.gid === s.gid) && (!s.tid || t.id === s.tid);
+  const rules = state.rules.filter(r => r.a.layer !== r.b.layer && at.has(r.a.layer) && at.has(r.b.layer)).map(r => [at.get(r.a.layer), test(r.a), at.get(r.b.layer), test(r.b)]);
+  const pick = rnd => acts.map(a => {
+    if (a.chance < 1 && rnd() >= a.chance) return null;
+    const x = a.groups.length === 1 ? a.groups[0] : a.groups[bsearch(a.gcum, rnd() * a.gcum[a.gcum.length - 1])];
+    return x.traits[bsearch(x.cum, rnd() * x.cum[x.cum.length - 1])];
+  });
+  const violates = p => { for (const r of rules) { const a = p[r[0]], b = p[r[2]]; if (a && b && r[1](a) && r[3](b)) return true; } return false; };
+  let total = acts.length ? 1n : 0n;
+  for (const a of acts) total *= BigInt(a.n + (a.chance < 1 ? 1 : 0));
+  return {acts, rules, pick, violates, total};
+}
+const keyOf = p => p.map(t => (t ? t.id : 0)).join('.');
+function genFail(msg, warn) { E.genMsg.textContent = msg; E.genMsg.className = 'msg' + (warn ? ' warn' : ''); E.genMsg.hidden = false; }
+
+function generate(quiet) {
+  if (state.exporting) { toast('Wait for the export to finish, or cancel it.'); return; }
+  readSettings();
+  const s = state.settings, sm = buildSampler(), want = s.size;
+  E.genMsg.hidden = true;
+  if (!sm.acts.length) return genFail('Add PNGs to at least one layer first.');
+  if (!(want >= 1)) return genFail('Enter how many tokens you want.');
+  if (BigInt(want) > sm.total) return genFail(`You asked for ${count(want, 'token')}, but these layers only make ${fmtBig(sm.total)} unique ${sm.total === 1n ? 'combination' : 'combinations'}. Lower the number or add traits.`);
+  if (!s.seed) { s.seed = newSeed(); E.setSeed.value = s.seed; }
+  const rnd = mulberry32(hashSeed(s.seed)), seen = new Set(), tokens = [];
+  const t0 = performance.now();
+  const small = sm.total <= 300000n, patience = small ? 4000 + want * 4 : Infinity;
+  let tries = 0, stall = 0;
+  while (tokens.length < want) {
+    if (++stall > patience || ((++tries & 4095) === 0 && performance.now() - t0 > 3500)) break;
+    const p = sm.pick(rnd);
+    if (sm.violates(p)) continue;
+    const k = keyOf(p);
+    if (seen.has(k)) continue;
+    seen.add(k); tokens.push({picks: p}); stall = 0;
+  }
+  if (tokens.length < want && small) {
+    // rare weights can leave gaps: walk every combination once and draw the rest by weight
+    const opts = sm.acts.map(a => {
+      const out = [], gsum = a.gcum[a.gcum.length - 1];
+      for (const x of a.groups) { const sum = x.cum[x.cum.length - 1]; x.traits.forEach(t => out.push({t, w: a.chance * x.weight / gsum * t.weight / sum})); }
+      if (a.chance < 1) out.push({t: null, w: 1 - a.chance});
+      return out;
+    });
+    const T = Number(sm.total), cand = [];
+    for (let i = 0; i < T; i++) {
+      let v = i, w = 1;
+      const p = new Array(opts.length);
+      for (let j = 0; j < opts.length; j++) { const o = opts[j][v % opts[j].length]; v = Math.floor(v / opts[j].length); p[j] = o.t; w *= o.w; }
+      if (sm.violates(p)) continue;
+      const k = keyOf(p);
+      if (!seen.has(k)) cand.push({p, k, key: -Math.log(1 - rnd()) / w});
+    }
+    cand.sort((a, b) => a.key - b.key);
+    for (const c of cand) { if (tokens.length >= want) break; seen.add(c.k); tokens.push({picks: c.p}); }
+  }
+  if (!tokens.length) return genFail('No token fits these rules. Remove a rule or add traits.');
+  if (tokens.length < want) genFail(`Only ${count(tokens.length, 'unique token')} could be found with these weights and rules, so the collection stops there. Even out the weights, relax a rule or add traits to get more.`, true);
+  state.collection = {tokens, acts: sm.acts, index: new Map(sm.acts.map((a, i) => [a.L.id, i])), seen, sampler: sm, rnd, seed: s.seed, stale: false, id: ++state.epoch};
+  state.page = 0;
+  hideReady();
+  renderResults();
+  if (!quiet) E.results.scrollIntoView({behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start'});
+}
+function orderOf(tok) {
+  const col = state.collection, out = [];
+  for (const L of backToFront()) { const i = col.index.get(L.id); if (i != null && tok.picks[i]) out.push(tok.picks[i]); }
+  return out;
+}
+function attrsOf(tok) {
+  const out = [];
+  for (const t of orderOf(tok)) {
+    const L = t.layer, gn = groupName(t);
+    if (L.groupAttr && gn) out.push({trait_type: L.groupAttr, value: gn});
+    out.push({trait_type: L.name, value: t.name});
+  }
+  return out;
+}
+function tokenMeta(i) {
+  const s = state.settings, id = s.startId + i, m = {name: `${s.name} #${id}`};
+  if (s.description) m.description = s.description;
+  m.image = `${s.baseUri.replace(/\/+$/, '')}/${id}.png`;
+  m.attributes = attrsOf(state.collection.tokens[i]);
+  return m;
+}
+function rarityRows() {
+  const col = state.collection, n = col.tokens.length, out = [];
+  col.acts.forEach((a, i) => {
+    if (!layerById(a.L.id)) return;
+    const counts = new Map(), gcounts = new Map();
+    let none = 0;
+    for (const tok of col.tokens) {
+      const t = tok.picks[i];
+      if (!t) { none++; continue; }
+      counts.set(t, (counts.get(t) || 0) + 1);
+      const gn = groupName(t);
+      if (gn) gcounts.set(gn, (gcounts.get(gn) || 0) + 1);
+    }
+    if (a.L.groupAttr && gcounts.size) out.push({name: a.L.groupAttr, rows: [...gcounts.entries()].sort((x, y) => y[1] - x[1]).map(([k, c]) => ({label: k, c})), none, n});
+    const multi = a.L.groups.length > 0;
+    out.push({name: a.L.name, rows: [...counts.entries()].sort((x, y) => y[1] - x[1] || natCmp(x[0].name, y[0].name)).map(([t, c]) => ({label: multi && groupName(t) ? `${t.name} (${groupName(t)})` : t.name, c})), none, n});
+  });
+  return out.reverse();
+}
+
+/* ================= results ================= */
+function renderResultsHead() {
+  const col = state.collection;
+  E.results.hidden = !col;
+  if (!col) return;
+  const o = outDims(), busy = !!state.exporting;
+  E.resSummary.textContent = `${count(col.tokens.length, 'token')}, all unique · ${fmt(o.W)} × ${fmt(o.H)} px PNG · seed ${col.seed}`;
+  E.staleNote.hidden = !col.stale;
+  E.dlZip.disabled = E.dlMeta.disabled = E.dlFolder.disabled = col.stale || busy;
+  E.dlFolder.hidden = !(typeof window.showDirectoryPicker === 'function' && !framed);
+  E.exportNote.textContent = col.stale ? 'Generate again to export.' : state.isSample ? 'This is the sample set.' : '';
+}
+function renderResultsBody() {
+  const col = state.collection;
+  if (!col) return;
+  E.rarity.replaceChildren(...rarityRows().map(tb => {
+    const body = h('tbody');
+    const bar = f => { const i = h('i'); i.style.width = (f * 100).toFixed(2) + '%'; return h('span', {class: 'mini'}, i); };
+    const row = (label, c, cls) => body.append(h('tr', {class: cls || ''}, h('td', {class: 't'}, label, bar(c / tb.n)), h('td', {class: 'n', text: fmt(c)}), h('td', {class: 'n', text: fmtPct(c / tb.n)})));
+    tb.rows.forEach(r => row(r.label, r.c));
+    if (tb.none) row('None', tb.none, 'none');
+    return h('table', {class: 'rtable'}, h('caption', {text: tb.name}), body);
+  }));
+}
+const galQ = makeQueue(2);
+function queueCell(btn) {
+  const col = state.collection, id = col && col.id, i = +btn.dataset.i;
+  galQ.push(async () => {
+    if (!state.collection || state.collection.id !== id || !btn.isConnected) return;
+    const d = viewDims(Math.max(100, btn.clientWidth || 130));
+    await paint(orderOf(state.collection.tokens[i]), btn.firstChild, d.W, d.H, d.smooth, () => state.collection && state.collection.id === id);
+  });
+}
+function refreshGallery() {
+  const col = state.collection;
+  galQ.clear();
+  if (!col) { E.gallery.replaceChildren(); E.pager.replaceChildren(); return; }
+  const pages = Math.max(1, Math.ceil(col.tokens.length / PAGE));
+  state.page = clamp(state.page, 0, pages - 1);
+  const start = state.page * PAGE, end = Math.min(col.tokens.length, start + PAGE), cells = [], {w, h: hh} = state.canvas;
+  for (let i = start; i < end; i++) {
+    const c = h('canvas', {class: 'art', width: 8, height: Math.max(1, Math.round(8 * hh / w))});
+    c.style.aspectRatio = `${w} / ${hh}`;
+    cells.push(h('button', {class: 'tok', type: 'button', 'aria-label': `Token ${state.settings.startId + i}`, data: {i}}, c, h('span', {text: '#' + (state.settings.startId + i)})));
+  }
+  E.gallery.replaceChildren(...cells);
+  cells.forEach(queueCell);
+  E.pager.replaceChildren(...(pages > 1 ? [
+    h('button', {class: 'btn sm', type: 'button', text: 'Previous', disabled: state.page === 0, onclick: () => { state.page--; refreshGallery(); }}),
+    h('span', {text: `${fmt(start + 1)}–${fmt(end)} of ${fmt(col.tokens.length)}`}),
+    h('button', {class: 'btn sm', type: 'button', text: 'Next', disabled: state.page >= pages - 1, onclick: () => { state.page++; refreshGallery(); }})
+  ] : []));
+}
+function renderResults() { renderResultsHead(); renderResultsBody(); refreshGallery(); }
+
+/* token dialog */
+let dlgIndex = 0;
+async function showToken(i) {
+  const col = state.collection;
+  if (!col) return;
+  dlgIndex = clamp(i, 0, col.tokens.length - 1);
+  const tok = col.tokens[dlgIndex], id = state.settings.startId + dlgIndex;
+  E.tokenTitle.textContent = `${state.settings.name} #${id}`;
+  E.tokenAttrs.replaceChildren(...attrsOf(tok).reverse().flatMap(a => [h('dt', {text: a.trait_type}), h('dd', {text: a.value})]));
+  E.tokPrev.disabled = dlgIndex === 0; E.tokNext.disabled = dlgIndex === col.tokens.length - 1; E.tokReroll.disabled = col.stale || !!state.exporting;
+  if (!E.tokenDlg.open) E.tokenDlg.showModal();
+  const d = viewDims(Math.min(560, window.innerWidth - 64)), at = dlgIndex;
+  await paint(orderOf(tok), E.tokenCanvas, d.W, d.H, d.smooth, () => dlgIndex === at && state.collection === col);
+}
+E.gallery.addEventListener('click', e => { const b = e.target.closest('.tok'); if (b) showToken(+b.dataset.i); });
+E.tokPrev.addEventListener('click', () => showToken(dlgIndex - 1));
+E.tokNext.addEventListener('click', () => showToken(dlgIndex + 1));
+E.tokClose.addEventListener('click', () => E.tokenDlg.close());
+E.tokenDlg.addEventListener('click', e => { if (e.target === E.tokenDlg) E.tokenDlg.close(); });
+E.tokReroll.addEventListener('click', () => {
+  const col = state.collection;
+  if (!col || col.stale) return;
+  const tok = col.tokens[dlgIndex];
+  for (let i = 0; i < 20000; i++) {
+    const p = col.sampler.pick(col.rnd);
+    if (col.sampler.violates(p)) continue;
+    const k = keyOf(p);
+    if (col.seen.has(k)) continue;
+    col.seen.delete(keyOf(tok.picks)); col.seen.add(k); tok.picks = p;
+    hideReady(); renderResultsBody(); showToken(dlgIndex);
+    const cell = E.gallery.querySelector(`.tok[data-i="${dlgIndex}"]`);
+    if (cell) queueCell(cell);
+    return;
+  }
+  toast('No unused combination is left for this token.');
+});
+
+/* ================= export ================= */
+const downloadsP = window.claude && typeof window.claude.use === 'function' ? Promise.resolve().then(() => window.claude.use('downloads')).catch(() => null) : Promise.resolve(null);
+let lastUrl = null;
+async function saveFile(filename, blob) {
+  const dl = await downloadsP;
+  if (dl) { await dl.save({filename, data: blob}); return; }
+  if (framed && window.claude) throw {code: 'unavailable'};
+  if (lastUrl) URL.revokeObjectURL(lastUrl);
+  lastUrl = URL.createObjectURL(blob);
+  const a = h('a', {href: lastUrl, download: filename});
+  document.body.append(a); a.click(); a.remove();
+}
+const SAVE_ERR = {
+  declined: 'The save was cancelled.', rate_limited: 'Too many save prompts at once. Wait a moment, then save again.',
+  too_large: 'This file is too large to save from this app. Open Traitstack in a desktop browser, or lower the image width.',
+  host_unavailable: 'This app cannot save files. Open Traitstack in a desktop browser to download.', unavailable: 'Saving is not available in this view. Open Traitstack in a desktop browser to download.'
+};
+function hideReady() { E.ready.hidden = true; E.ready.replaceChildren(); }
+function showReady(cls, text, ...btns) { E.ready.className = 'ready ' + cls; E.ready.replaceChildren(h('span', {text}), ...btns); E.ready.hidden = false; }
+/* Hands a finished file to the viewer. Resolves true once it is saved, false if they stop.
+   Browsers block a run of downloads that no click asked for, so each part of a split export waits for one. */
+function deliver(filename, blob, gate, job) {
+  return new Promise(resolve => {
+    const stop = () => { hideReady(); resolve(false); };
+    if (job) job.release = stop;
+    const attempt = async () => {
+      try {
+        await saveFile(filename, blob);
+        showReady('ok', `${filename} (${fmtBytes(blob.size)}) is saved to your downloads.`, gate ? null : h('button', {class: 'link', type: 'button', text: 'Save it again', onclick: () => saveFile(filename, blob).catch(() => {})}));
+        resolve(true);
+      } catch (err) {
+        const code = err && err.code, final = code === 'host_unavailable' || code === 'unavailable' || code === 'too_large' || code === 'not_granted';
+        showReady('err', `${filename} (${fmtBytes(blob.size)}) is ready. ${SAVE_ERR[code] || 'The save did not go through.'}`,
+          final ? null : h('button', {class: 'btn sm dark', type: 'button', text: 'Save file', onclick: attempt}),
+          h('button', {class: 'btn sm', type: 'button', text: 'Dismiss', onclick: stop}));
+        if (final) resolve(false);
+      }
+    };
+    downloadsP.then(dl => {
+      if (!gate || dl) return attempt();
+      showReady('ok', `${filename} (${fmtBytes(blob.size)}) is ready.`, h('button', {class: 'btn sm dark', type: 'button', text: 'Save and continue', onclick: attempt}), h('button', {class: 'btn sm', type: 'button', text: 'Stop here', onclick: stop}));
+    });
+  });
+}
+const slug = () => (state.settings.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'collection');
+const csv = v => (/[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v);
+function extras(zipAdd) {
+  const col = state.collection, s = state.settings, o = outDims();
+  zipAdd('metadata/_metadata.json', JSON.stringify(col.tokens.map((_, i) => tokenMeta(i)), null, 2));
+  const lines = ['attribute,value,tokens,share'];
+  for (const tb of rarityRows().reverse()) { for (const r of tb.rows) lines.push([csv(tb.name), csv(r.label), r.c, (r.c / tb.n * 100).toFixed(2) + '%'].join(',')); if (tb.none) lines.push([csv(tb.name), 'None', tb.none, (tb.none / tb.n * 100).toFixed(2) + '%'].join(',')); }
+  zipAdd('rarity.csv', lines.join('\n') + '\n');
+  const label = x => { const L = layerById(x.layer); if (!L) return ''; const g = L.groups.find(q => q.id === x.gid), t = L.traits.find(q => q.id === x.tid); return L.name + (g ? ` / group ${g.name}` : '') + (t ? ` / ${t.name}` : ''); };
+  zipAdd('collection.json', JSON.stringify({generator: 'Traitstack', name: s.name, tokens: col.tokens.length, seed: col.seed, firstTokenNumber: s.startId,
+    image: {width: o.W, height: o.H, sourceWidth: state.canvas.w, sourceHeight: state.canvas.h, scaling: o.W === state.canvas.w ? 'none' : s.scaling},
+    layersBackToFront: backToFront().filter(L => L.traits.length).map(L => ({name: L.name, percentOfTokens: L.chance, groupAttribute: L.groupAttr || undefined,
+      groups: L.groups.length ? L.groups.map(g => ({name: g.name, weight: g.weight})) : undefined, traits: L.traits.map(t => ({name: t.name, weight: t.weight, group: groupName(t) || undefined, file: t.path || undefined}))})),
+    rules: state.rules.map(r => ({never: label(r.a), with: label(r.b)}))}, null, 2));
+}
+function setProgress(done, total, t0, bytes) {
+  E.prog.hidden = false;
+  E.progBar.style.width = (total ? done / total * 100 : 0).toFixed(1) + '%';
+  const el = (performance.now() - t0) / 1000;
+  E.progText.textContent = `Rendered ${fmt(done)} of ${fmt(total)}` + (bytes ? ` · ${fmtBytes(bytes)}` : '') + (done >= 3 && done < total ? ` · ${fmtTime(el / done * (total - done))}` : '');
+}
+
+/* Render lanes: a pool of workers when the browser has them, the page itself otherwise. */
+function workerMain() {
+  const blobs = new Map(), cache = new Map();
+  let used = 0, tick = 0, stage = null, sctx = null, out = null, scan = null;
+  async function load(id) {
+    let e = cache.get(id);
+    if (e) { e.t = ++tick; return e; }
+    const bmp = RAW ? await createImageBitmap(blobs.get(id), {colorSpaceConversion: 'none'}) : await createImageBitmap(blobs.get(id));
+    const w = bmp.width, h = bmp.height;
+    let img = bmp, ox = 0, oy = 0;
+    if (w * h > 409600) {
+      if (!scan || scan.width !== w || scan.height !== h) scan = new OffscreenCanvas(w, h);
+      const x = scan.getContext('2d', {willReadFrequently: true});
+      x.globalCompositeOperation = 'copy'; x.drawImage(bmp, 0, 0);
+      const b = alphaBox(x, w, h);
+      if (!b) { bmp.close(); img = null; }
+      else {
+        const P = 16, x0 = Math.max(0, b.x - P), y0 = Math.max(0, b.y - P), x1 = Math.min(w, b.x + b.w + P), y1 = Math.min(h, b.y + b.h + P);
+        if ((x1 - x0) * (y1 - y0) <= w * h * 0.8) { img = await createImageBitmap(bmp, x0, y0, x1 - x0, y1 - y0); bmp.close(); ox = x0; oy = y0; }
+      }
+    }
+    e = {img, ox, oy, w, h, bytes: img ? img.width * img.height * 4 : 0, t: ++tick};
+    cache.set(id, e); used += e.bytes;
+    return e;
+  }
+  function evict(keep) {
+    if (used <= BUDGET) return;
+    const list = [...cache.entries()].filter(x => !keep.has(x[0])).sort((a, b) => a[1].t - b[1].t);
+    for (const [id, e] of list) { if (used <= BUDGET) break; if (e.img) e.img.close(); cache.delete(id); used -= e.bytes; }
+  }
+  self.onmessage = async ev => {
+    const m = ev.data;
+    let cur = 0;
+    try {
+      for (const a of m.add) blobs.set(a.id, a.blob);
+      const cw = m.cw, ch = m.ch, W = m.W, H = m.H;
+      if (!stage || stage.width !== cw || stage.height !== ch) { stage = new OffscreenCanvas(cw, ch); sctx = stage.getContext('2d'); }
+      evict(new Set(m.ids));
+      const es = [];
+      for (const id of m.ids) { cur = id; es.push(await load(id)); }
+      cur = 0;
+      sctx.setTransform(1, 0, 0, 1, 0, 0); sctx.globalAlpha = 1; sctx.globalCompositeOperation = 'source-over';
+      sctx.clearRect(0, 0, cw, ch); sctx.imageSmoothingEnabled = true; sctx.imageSmoothingQuality = 'high';
+      for (const e of es) {
+        if (!e.img) continue;
+        if (e.w === cw && e.h === ch) sctx.drawImage(e.img, e.ox, e.oy);
+        else { const kx = cw / e.w, ky = ch / e.h; sctx.drawImage(e.img, e.ox * kx, e.oy * ky, e.img.width * kx, e.img.height * ky); }
+      }
+      let src = stage;
+      if (W !== cw || H !== ch) {
+        if (!out || out.width !== W || out.height !== H) out = new OffscreenCanvas(W, H);
+        const o = out.getContext('2d');
+        o.clearRect(0, 0, W, H); o.imageSmoothingEnabled = m.smooth; o.imageSmoothingQuality = 'high'; o.drawImage(stage, 0, 0, W, H);
+        src = out;
+      }
+      let blob = await src.convertToBlob({type: 'image/png'});
+      if (m.tag) blob = await retag(blob, m.tag);
+      const crc = crc32(new Uint8Array(await blob.arrayBuffer()));
+      self.postMessage({id: m.id, ok: true, blob, crc});
+    } catch (err) {
+      self.postMessage({id: m.id, ok: false, error: String((err && err.message) || err), tid: cur});
+    }
+  };
+}
+async function makeRenderer(W, H, smooth, colour) {
+  const {w: cw, h: ch} = state.canvas, px = Math.max(cw * ch, W * H) * 4;
+  const mainLane = () => { const c = document.createElement('canvas'); return async traits => { await paint(traits, c, W, H, smooth, null, colour.raw); const bad = traits.find(t => t.broken); if (bad) throw Object.assign(new Error('decode'), {trait: bad}); let blob = await canvasBlob(c); if (colour.tag) blob = await retag(blob, colour.tag); return {blob, crc: crc32(new Uint8Array(await blob.arrayBuffer()))}; }; };
+  const fallback = () => ({lanes: [mainLane(), mainLane()], workers: 0, destroy() {}});
+  if (window.__traitstackNoWorkers || typeof Worker === 'undefined' || typeof OffscreenCanvas === 'undefined' || typeof createImageBitmap !== 'function') return fallback();
+  const total = clamp((navigator.deviceMemory || 4) * 160, 512, 1536) * 1048576;
+  const n = clamp(Math.min((navigator.hardwareConcurrency || 4) - 1, Math.floor(total / (px * 6))), 1, 6);
+  const budget = Math.max(64 * 1048576, Math.floor(total / n - px * 2));
+  let url = null;
+  const ws = [];
+  const destroy = () => { ws.forEach(k => k.w.terminate()); if (url) URL.revokeObjectURL(url); };
+  try {
+    url = URL.createObjectURL(new Blob([`const BUDGET=${budget};const RAW=${colour.raw ? 'true' : 'false'};const crc32=(${makeCrc32.toString()})();${alphaBox.toString()};${retag.toString()};(${workerMain.toString()})();`], {type: 'text/javascript'}));
+    for (let i = 0; i < n; i++) {
+      const k = {w: new Worker(url), known: new Set(), pending: new Map(), seq: 0};
+      k.call = msg => new Promise((res, rej) => { const id = ++k.seq; k.pending.set(id, {res, rej}); k.w.postMessage(Object.assign({id}, msg)); });
+      k.w.onmessage = ev => { const m = ev.data, p = k.pending.get(m.id); if (!p) return; k.pending.delete(m.id); if (m.ok) p.res(m); else p.rej(Object.assign(new Error(m.error), {trait: traitsMap.get(m.tid)})); };
+      k.w.onerror = ev => { for (const p of k.pending.values()) p.rej(new Error(ev.message || 'A render worker stopped.')); k.pending.clear(); };
+      ws.push(k);
+    }
+    const probe = await Promise.race([ws[0].call({ids: [], add: [], cw: 2, ch: 2, W: 2, H: 2, smooth: true}), new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 6000))]);
+    if (!probe.blob) throw new Error('probe');
+  } catch (err) { destroy(); return fallback(); }
+  const lanes = ws.map(k => async traits => {
+    const add = [];
+    for (const t of traits) if (!k.known.has(t.id)) { add.push({id: t.id, blob: await traitBlob(t)}); k.known.add(t.id); }
+    return k.call({ids: traits.map(t => t.id), add, cw, ch, W, H, smooth, tag: colour.tag});
+  });
+  return {lanes, workers: n, destroy};
+}
+const PART_BYTES = () => window.__traitstackPartBytes || 1536 * 1048576;
+
+async function runExport(mode) {
+  const col = state.collection;
+  if (!col || col.stale || state.exporting || state.busy) return;
+  readSettings();
+  let dir = null;
+  if (mode === 'folder') { try { dir = await window.showDirectoryPicker({mode: 'readwrite'}); } catch (err) { return; } }
+  const job = state.exporting = {cancel: false};
+  const {W, H, smooth} = outDims(), total = col.tokens.length, startId = state.settings.startId, name = slug(), t0 = performance.now();
+  hideReady(); renderResultsHead(); setProgress(0, total, t0, 0);
+  let renderer = null, done = 0, bytes = 0, next = 0, failed = null;
+  try {
+    if (mode === 'meta') {
+      const zip = new ZipWriter();
+      col.tokens.forEach((_, i) => zip.addText(`metadata/${startId + i}.json`, JSON.stringify(tokenMeta(i), null, 2)));
+      extras((n, t) => zip.addText(n, t));
+      E.prog.hidden = true;
+      await deliver(`${name}-metadata.zip`, zip.finish());
+      return;
+    }
+    await rawProbe;
+    renderer = await makeRenderer(W, H, smooth, colourPlan());
+    const lanesRun = async each => {
+      let stop = false;
+      await Promise.all(renderer.lanes.map(async lane => {
+        while (!job.cancel && !stop && !failed && next < total) {
+          const i = next++;
+          try {
+            const r = await lane(orderOf(col.tokens[i]));
+            if (job.cancel) return;
+            if ((await each(i, r)) === false) stop = true;
+            done++; bytes += r.blob.size; setProgress(done, total, t0, bytes);
+          } catch (err) { failed = failed || err; }
+        }
+      }));
+    };
+    if (mode === 'folder') {
+      const img = await dir.getDirectoryHandle('images', {create: true}), meta = await dir.getDirectoryHandle('metadata', {create: true});
+      const write = async (d, n, data) => { const fh = await d.getFileHandle(n, {create: true}), w = await fh.createWritable(); await w.write(data); await w.close(); };
+      await lanesRun(async (i, r) => { await write(img, `${startId + i}.png`, r.blob); await write(meta, `${startId + i}.json`, JSON.stringify(tokenMeta(i), null, 2)); });
+      if (!job.cancel && !failed) {
+        const pend = [];
+        extras((n, t) => pend.push([n, t]));
+        for (const [n, t] of pend) await write(n.startsWith('metadata/') ? meta : dir, n.replace(/^metadata\//, ''), t);
+        showReady('ok', `Saved ${count(total, 'image')} and ${count(total, 'metadata file')} (${fmtBytes(bytes)}) to the folder you chose.`);
+      }
+    } else {
+      let part = 0;
+      while (next < total && !job.cancel && !failed) {
+        part++;
+        const zip = new ZipWriter(), first = next, limit = PART_BYTES();
+        await lanesRun((i, r) => { zip.add(`images/${startId + i}.png`, r.blob, r.crc); zip.addText(`metadata/${startId + i}.json`, JSON.stringify(tokenMeta(i), null, 2)); return zip.offset < limit && zip.entries.length < 60000; });
+        if (job.cancel || failed) break;
+        const lastPart = next >= total, multi = part > 1 || !lastPart;
+        if (lastPart) extras((n, t) => zip.addText(n, t));
+        const file = `${name}${multi ? `-part-${part}` : ''}.zip`;
+        E.progText.textContent = multi ? `Part ${part} holds tokens ${fmt(startId + first)} to ${fmt(startId + next - 1)}. Save it to carry on.` : 'Saving…';
+        const saved = await deliver(file, zip.finish(), multi, job);
+        job.release = null;
+        if (!saved) { job.cancel = true; break; }
+      }
+    }
+    if (failed) throw failed;
+    if (job.cancel) toast('Export stopped.');
+  } catch (err) {
+    const t = err && err.trait;
+    if (t) markBroken(t);
+    showReady('err', t ? `"${t.name}" in ${t.layer ? t.layer.name : 'a layer'} could not be read as a PNG. Remove it and generate again.` : `Export failed: ${(err && err.message) || err}`,
+      h('button', {class: 'btn sm', type: 'button', text: 'Dismiss', onclick: hideReady}));
+  } finally {
+    if (renderer) renderer.destroy();
+    state.exporting = null;
+    E.prog.hidden = true;
+    renderResultsHead();
+  }
+}
+E.dlZip.addEventListener('click', () => runExport('zip'));
+E.dlMeta.addEventListener('click', () => runExport('meta'));
+E.dlFolder.addEventListener('click', () => runExport('folder'));
+E.progCancel.addEventListener('click', () => { const job = state.exporting; if (!job) return; job.cancel = true; E.progText.textContent = 'Stopping…'; if (job.release) job.release(); });
+
+E.sampleZip.addEventListener('click', async () => {
+  if (state.busy || state.exporting) return;
+  state.busy = true;
+  try {
+    const zip = new ZipWriter();
+    let n = 0;
+    for (const [name, , traits] of SAMPLE.slice().reverse()) {
+      n++;
+      for (const [tn, weight, draw] of traits) {
+        const c = mkCanvas(1024, 1024);
+        draw(c.getContext('2d'));
+        const b = new Uint8Array(await (await canvasBlob(c)).arrayBuffer());
+        zip.add(`traitstack-sample/${n} ${name}/${tn}${weight !== 1 ? '#' + weight : ''}.png`, b, crc32(b));
+      }
+    }
+    await deliver('traitstack-sample.zip', zip.finish()).then(ok => { if (ok) { toast('Saved traitstack-sample.zip. Unzip it to see the folder layout.'); hideReady(); } });
+  } catch (err) { toast('Could not build the sample ZIP.', {kind: 'err'}); }
+  finally { state.busy = false; }
+});
+
+/* ================= start ================= */
+Object.assign(state.settings, (s => ({name: s.name || state.settings.name, description: s.description || '', baseUri: s.baseUri || state.settings.baseUri, startId: Number.isFinite(s.startId) ? s.startId : 1}))(savedSettings()));
+window.traitstack = {state, importSources, generate, runExport, openZip, ZipWriter, planRoot, parseFolder, cleanName};
+loadSample();
+rawProbe.then(() => updateGenUi());
+})();
+</script>
+</body>
+</html>
