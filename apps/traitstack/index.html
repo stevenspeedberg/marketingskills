@@ -177,7 +177,7 @@ body.px .tthumb img,body.px canvas.art{image-rendering:pixelated}
 .rules h3{font:700 14px/1.2 var(--f-body)}
 .rules p{color:var(--muted);font-size:13px}
 .rule{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:13px}
-.rule select{min-width:0;max-width:260px;padding:6px 8px;border:1px solid var(--line);background:var(--surface)}
+.rule select{min-width:0;max-width:320px;padding:6px 8px;border:1px solid var(--line);background:var(--surface)}
 .rule .nv{font:700 10px/1 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 
 /* proof */
@@ -244,7 +244,7 @@ canvas.art{display:block;background:conic-gradient(var(--chk-b) 25%,var(--chk-a)
 .tree{overflow-x:auto;margin:12px 0;padding:12px 14px;background:var(--surface);border:1px solid var(--line);font:400 12.5px/1.6 var(--f-mono);color:var(--ink)}
 .guide li{position:relative;padding-left:16px;margin-top:6px;color:var(--ink-2);max-width:62ch}
 .guide li::before{content:"";position:absolute;left:0;top:.62em;width:7px;height:1px;background:var(--rule)}
-.guide code{font:500 12.5px/1 var(--f-mono);background:var(--surface);border:1px solid var(--line);padding:1px 4px}
+.guide code,.rules code{font:500 12.5px/1 var(--f-mono);background:var(--surface);border:1px solid var(--line);padding:1px 4px}
 
 /* floating bits */
 .selbar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:30;display:flex;align-items:center;gap:8px 10px;flex-wrap:wrap;padding:10px 12px;background:var(--ink);color:var(--surface);max-width:calc(100vw - 32px);font-size:13px;box-shadow:0 6px 24px var(--veil)}
@@ -355,7 +355,8 @@ body.dragging .veil{display:flex}
         <h3>Rules</h3>
         <p>Keep traits apart. A token never gets both sides of a rule.</p>
         <div id="ruleList"></div>
-        <div><button class="btn sm" id="addRule" type="button">Add rule</button></div>
+        <div class="row"><button class="btn sm" id="addRule" type="button">Add rule</button><button class="btn sm" id="saveSettings" type="button">Save settings</button></div>
+        <p>Save settings writes your rules, weights, percentages and trait names to <code>traitstack.json</code>. Put that file in your ZIP, or drop it on the page with your art, and they load again.</p>
       </div>
     </section>
 
@@ -427,6 +428,7 @@ body.dragging .veil{display:flex}
         <li>Folders that share a name and differ only in brackets, like <code>Hair (no hats)</code> and <code>Hair (hats yes)</code>, become one layer with two groups. A group called <code>no hats</code> gets a rule that keeps it away from the Hats layer.</li>
         <li>End a file name with <code>#5</code> to give that trait a weight of 5. It then shows up five times as often as a trait with weight 1.</li>
         <li>Empty folders are kept as empty layers, ready for the art you add later.</li>
+        <li>A <code>traitstack.json</code> next to your folders loads rules, weights, layer percentages and trait names with the ZIP. Press <b>Save settings</b> to make one.</li>
       </ul>
     </div>
     <div>
@@ -438,7 +440,7 @@ body.dragging .veil{display:flex}
 ├── rarity.csv
 └── collection.json</pre>
       <p>Upload the images folder to IPFS, paste its link into Image link prefix, and download the metadata again. Only the JSON is rebuilt, so it takes a second.</p>
-      <p>The JSON files follow the OpenSea metadata standard: name, description, image and a list of attributes. <code>collection.json</code> records the layers, weights, rules and seed so the same set can be rebuilt.</p>
+      <p>The JSON files follow the OpenSea metadata standard: name, description, image and a list of attributes. <code>collection.json</code> records the layers, weights, rules and seed so the same set can be rebuilt. Drop it with your art to load them again.</p>
     </div>
   </section>
 </div>
@@ -547,7 +549,7 @@ function icon(name) {
 
 const E = {};
 ['hero', 'drop', 'dstatus', 'dbar', 'dtext', 'pickFiles', 'pickFolder', 'sampleZip', 'btnSample', 'btnReset', 'layersBody', 'layersInfo', 'sampleNote', 'importNotes', 'mismatch', 'addLayer', 'foldAll',
-  'ruleList', 'addRule', 'proofStage', 'proof', 'picks', 'shuffle', 'proofEmpty', 'setForm', 'setName', 'nameEg', 'setDesc', 'setSize', 'setOutW', 'setOutH', 'setScale', 'scaleNote',
+  'ruleList', 'addRule', 'saveSettings', 'proofStage', 'proof', 'picks', 'shuffle', 'proofEmpty', 'setForm', 'setName', 'nameEg', 'setDesc', 'setSize', 'setOutW', 'setOutH', 'setScale', 'scaleNote',
   'setBase', 'setStart', 'setSeed', 'seedNew', 'combos', 'genMsg', 'btnGenerate', 'results', 'resSummary', 'staleNote', 'regen', 'dlZip', 'dlMeta', 'dlFolder', 'exportNote',
   'prog', 'progBar', 'progText', 'progCancel', 'ready', 'gallery', 'pager', 'rarity', 'selbar', 'selCount', 'selMove', 'selWeight', 'selWeightSet', 'selDelete', 'selClear',
   'veilText', 'toasts', 'tokenDlg', 'tokenCanvas', 'tokenTitle', 'tokenAttrs', 'tokPrev', 'tokNext', 'tokReroll', 'tokClose', 'fileInput', 'dirInput', 'layerInput'
@@ -1186,6 +1188,111 @@ function setStatus(text, frac) {
   E.dstatus.hidden = text == null;
   if (text != null) { E.dtext.textContent = text; E.dbar.style.width = Math.round(clamp(frac || 0, 0, 1) * 100) + '%'; }
 }
+/* ================= settings file: traitstack.json =================
+   Rules, weights, layer percentages and trait names can travel with the art. Put traitstack.json beside your folders
+   (or inside the ZIP) and it loads on import. Save settings writes one, and the collection.json from an export works too. */
+const RECIPE_NAME = /^(traitstack|collection)\.json$/i;
+const RECIPE_MAX = 2097152;
+const ruleLabel = x => { const L = layerById(x.layer); if (!L) return ''; const g = L.groups.find(q => q.id === x.gid), t = L.traits.find(q => q.id === x.tid); return L.name + (g ? ` / group ${g.name}` : '') + (t ? ` / ${t.name}` : ''); };
+function recipeObject(col) {
+  const s = state.settings, o = outDims();
+  return {traitstack: 1, generator: 'Traitstack', name: s.name, description: s.description || undefined, tokens: col ? col.tokens.length : s.size, seed: (col ? col.seed : s.seed) || undefined, firstTokenNumber: s.startId,
+    image: {width: o.W, height: o.H, sourceWidth: state.canvas.w, sourceHeight: state.canvas.h, scaling: o.W === state.canvas.w ? 'none' : s.scaling},
+    layersBackToFront: backToFront().filter(L => L.traits.length).map(L => ({name: L.name, percentOfTokens: L.chance, groupAttribute: L.groupAttr || undefined,
+      groups: L.groups.length ? L.groups.map(g => ({name: g.name, weight: g.weight})) : undefined, traits: L.traits.map(t => ({name: t.name, weight: t.weight, group: groupName(t) || undefined, file: t.path || undefined}))})),
+    rules: state.rules.map(r => ({never: ruleLabel(r.a), with: ruleLabel(r.b)}))};
+}
+const findLayer = name => { const q = squash(String(name)); return state.layers.find(L => squash(L.name) === q) || null; };
+/* A rule side is "Layer", "Layer / Trait", "Layer / group Name" or {layer, group, trait}. */
+function resolveSide(side) {
+  let ln = '', gn = '', tn = '';
+  if (typeof side === 'string') {
+    const parts = side.trim().split(/\s+\/\s+/);
+    let k = parts.length;
+    while (k > 0 && !findLayer(parts.slice(0, k).join(' / '))) k--;
+    if (!k) return {miss: `layer in "${side}"`};
+    ln = parts.slice(0, k).join(' / ');
+    const rest = parts.slice(k);
+    for (let i = 0; i < rest.length; i++) {
+      const m = /^group\s+(.+)$/i.exec(rest[i]);
+      if (m && !gn && !tn) gn = m[1]; else { tn = rest.slice(i).join(' / '); break; }
+    }
+  } else if (side && typeof side === 'object' && typeof side.layer === 'string') {
+    ln = side.layer; gn = typeof side.group === 'string' ? side.group : ''; tn = typeof side.trait === 'string' ? side.trait : '';
+  } else return {miss: 'a rule with a missing side'};
+  const L = findLayer(ln);
+  if (!L) return {miss: `layer "${ln}"`};
+  let gid = 0, tid = 0;
+  if (gn) { const g = L.groups.find(x => squash(x.name) === squash(gn)); if (!g) return {miss: `group "${gn}" in ${L.name}`}; gid = g.id; }
+  if (tn) { const t = L.traits.find(x => squash(x.name) === squash(tn) && (!gid || x.gid === gid)); if (!t) return {miss: `trait "${tn}" in ${L.name}`}; tid = t.id; }
+  return {sel: {layer: L.id, gid, tid}};
+}
+function applyRecipe(r) {
+  const out = {rules: 0, weights: 0, chances: 0, names: 0, settings: 0, misses: []};
+  const miss = m => { if (out.misses.length < 60) out.misses.push(m); };
+  const list = Array.isArray(r.layersBackToFront) ? r.layersBackToFront : Array.isArray(r.layers) ? r.layers : [];
+  const matched = new Set();
+  for (const e of list) {
+    if (!e || typeof e.name !== 'string') continue;
+    const L = findLayer(e.name);
+    if (!L) { miss(`layer "${e.name}"`); continue; }
+    matched.add(L);
+    if (Number.isFinite(e.percentOfTokens)) { L.chance = clamp(e.percentOfTokens, 0, 100); out.chances++; }
+    if (typeof e.groupAttribute === 'string' && L.groups.length) L.groupAttr = e.groupAttribute.trim();
+    for (const g of Array.isArray(e.groups) ? e.groups : []) {
+      const G = g && typeof g.name === 'string' ? L.groups.find(x => squash(x.name) === squash(g.name)) : null;
+      if (!G) { miss(`group "${g && g.name}" in ${L.name}`); continue; }
+      if (Number.isFinite(g.weight) && g.weight >= 0) G.weight = g.weight;
+    }
+    for (const te of Array.isArray(e.traits) ? e.traits : []) {
+      if (!te || typeof te !== 'object') continue;
+      const file = typeof te.file === 'string' ? te.file : '', gq = typeof te.group === 'string' ? squash(te.group) : '';
+      let t = file ? L.traits.find(x => x.path && (x.path === file || x.path.endsWith('/' + file) || file.endsWith('/' + x.path))) : null;
+      const byFile = !!t;
+      if (!t && typeof te.name === 'string') t = L.traits.find(x => squash(x.name) === squash(te.name) && (!gq || squash(groupName(x)) === gq));
+      if (!t) { miss(`trait "${te.name}" in ${L.name}`); continue; }
+      if (Number.isFinite(te.weight) && te.weight >= 0) { t.weight = te.weight; out.weights++; }
+      if (byFile && typeof te.name === 'string' && te.name.trim() && t.name !== te.name.trim()) { t.name = te.name.trim(); out.names++; }
+    }
+  }
+  if (matched.size > 1) {
+    const want = [...matched].reverse(), slots = [];
+    state.layers.forEach((L, i) => { if (matched.has(L)) slots.push(i); });
+    slots.forEach((slot, k) => { state.layers[slot] = want[k]; });
+  }
+  const same = (a, b) => a.layer === b.layer && a.gid === b.gid && a.tid === b.tid;
+  for (const x of Array.isArray(r.rules) ? r.rules : []) {
+    if (!x || typeof x !== 'object') continue;
+    const A = resolveSide(x.never !== undefined ? x.never : x.a), B = resolveSide(x.with !== undefined ? x.with : x.b);
+    if (A.miss || B.miss) { miss('rule: ' + (A.miss || B.miss)); continue; }
+    if (A.sel.layer === B.sel.layer) { miss('rule: both sides are in one layer'); continue; }
+    if (state.rules.some(q => (same(q.a, A.sel) && same(q.b, B.sel)) || (same(q.a, B.sel) && same(q.b, A.sel)))) continue;
+    state.rules.push({id: uid(), a: A.sel, b: B.sel}); out.rules++;
+  }
+  const st = state.settings, str = (v, n) => (typeof v === 'string' && v.trim() ? v.trim().slice(0, n) : null), int = (v, a, b) => (Number.isInteger(v) && v >= a && v <= b ? v : null);
+  let v;
+  if ((v = str(r.name, 80)) != null) { st.name = v; out.settings++; }
+  if ((v = str(r.description, 1000)) != null) { st.description = v; out.settings++; }
+  if ((v = int(r.tokens, 1, 1000000)) != null) { st.size = v; out.settings++; }
+  if ((v = str(r.seed, 64)) != null) { st.seed = v; out.settings++; }
+  if ((v = int(r.firstTokenNumber, 0, 1000000000)) != null) { st.startId = v; out.settings++; }
+  if (r.image && typeof r.image === 'object') {
+    if ((v = int(r.image.width, 1, 8192)) != null) { st.outW = v; out.settings++; }
+    if (r.image.scaling === 'pixel' || r.image.scaling === 'smooth') { st.scaling = r.image.scaling; out.settings++; }
+  }
+  return out;
+}
+function recipeNotes(rec, o) {
+  const file = rec.path.split(/[\\/]/).pop(), bits = [];
+  if (o.rules) bits.push(count(o.rules, 'rule'));
+  if (o.weights) bits.push(count(o.weights, 'weight'));
+  if (o.chances) bits.push(count(o.chances, 'layer percentage'));
+  if (o.names) bits.push(count(o.names, 'trait name'));
+  if (o.settings) bits.push('collection settings');
+  state.notes.push(`Loaded ${file}: ${bits.join(', ') || 'nothing that was not already set'}.`);
+  if (o.misses.length) state.notes.push(`${file} mentions things that are not in this art, so they were skipped: ${o.misses.slice(0, 4).join('; ')}${o.misses.length > 4 ? `; and ${o.misses.length - 4} more` : ''}.`);
+}
+
 const isJunk = segs => segs.some(s => s === '__MACOSX' || s.startsWith('.')) || /^(thumbs\.db|desktop\.ini)$/i.test(segs[segs.length - 1]);
 
 async function importSources(input, target) {
@@ -1194,7 +1301,7 @@ async function importSources(input, target) {
   state.busy = true;
   setStatus('Reading files…', 0);
   try {
-    const roots = new Map(), errors = [];
+    const roots = new Map(), errors = [], recipes = [];
     let other = 0, bad = 0, why = '';
     const rootOf = (key, label) => { if (!roots.has(key)) roots.set(key, {label, files: [], dirs: []}); return roots.get(key); };
     for (const s of input.files) {
@@ -1209,12 +1316,14 @@ async function importSources(input, target) {
             if (!es.length || isJunk(es)) continue;
             if (en.dir) R.dirs.push(es);
             else if (/\.png$/i.test(es[es.length - 1])) R.files.push({segs: es, get: en.blob});
+            else if (RECIPE_NAME.test(es[es.length - 1]) && en.usize <= RECIPE_MAX) recipes.push({path: es.join('/'), read: async () => (await en.blob()).text()});
             else other++;
           }
         } catch (err) { errors.push(`${name}: ${err.message}`); }
       } else if (/\.png$/i.test(name)) {
         rootOf(segs.length > 1 ? 'dir:' + segs[0] : 'loose', segs.length > 1 ? segs[0] : '').files.push({segs, get: () => Promise.resolve(s.file)});
-      } else other++;
+      } else if (RECIPE_NAME.test(name) && s.file.size <= RECIPE_MAX) recipes.push({path: s.path, read: () => s.file.text()});
+      else other++;
     }
     for (const d of input.dirs || []) {
       const segs = d.split(/[\\/]+/).filter(Boolean);
@@ -1232,6 +1341,22 @@ async function importSources(input, target) {
     });
     for (const R of roots.values()) { R.files = R.files.filter(f => f.ok); R.files.sort((a, b) => natCmp(a.segs.join('/'), b.segs.join('/'))); }
     const live = [...roots.values()].filter(R => R.files.length);
+    let recipe = null;
+    const isTs = c => /(^|[\\/])traitstack\.json$/i.test(c.path);
+    for (const c of recipes.slice().sort((a, b) => (isTs(a) ? 0 : 1) - (isTs(b) ? 0 : 1) || a.path.split(/[\\/]/).length - b.path.split(/[\\/]/).length)) {
+      try {
+        const j = JSON.parse(await c.read());
+        if (j && typeof j === 'object' && !Array.isArray(j) && (j.traitstack || j.generator === 'Traitstack' || Array.isArray(j.rules) || Array.isArray(j.layers) || Array.isArray(j.layersBackToFront))) { recipe = {path: c.path, data: j}; break; }
+      } catch (err) { if (isTs(c)) errors.push('traitstack.json could not be read because it is not valid JSON. Check for a missing comma or quote.'); }
+    }
+    if (!live.length && recipe) {
+      const o = applyRecipe(recipe.data);
+      afterChange(); syncSettingsForm();
+      recipeNotes(recipe, o); renderNotes();
+      toast(`Loaded ${recipe.path.split(/[\\/]/).pop()}.`);
+      errors.forEach(n => toast(n, {kind: 'err'}));
+      return;
+    }
     if (!live.length) {
       const reason = errors.length ? errors[0] : why === 'inflate' ? 'This browser cannot unpack compressed ZIPs. Update it, or drop the folder instead.'
         : why === 'password' ? 'This ZIP is password protected. Unpack it and drop the folder instead.'
@@ -1258,13 +1383,17 @@ async function importSources(input, target) {
       state.isSample = false;
     }
     afterChange();
+    let ro = null;
+    if (recipe && !target) { ro = applyRecipe(recipe.data); afterChange(); }
     syncSettingsForm();
     let msg = `Imported ${count(res.total, 'PNG')} into ${count(res.layers, 'layer')}.`;
     if (res.loose) msg += ` ${count(res.loose, 'file')} still ${res.loose === 1 ? 'needs' : 'need'} a layer.`;
     if (other) msg += ` Skipped ${count(other, 'file')} that ${other === 1 ? 'is' : 'are'} not PNG.`;
     if (bad) msg += ` ${count(bad, 'PNG')} could not be read.`;
+    if (ro) msg += ` Loaded ${recipe.path.split(/[\\/]/).pop()}.`;
     toast(msg, {ms: 12000});
     state.notes = target ? state.notes : res.notes;
+    if (ro) recipeNotes(recipe, ro);
     renderNotes();
     errors.forEach(n => toast(n, {kind: 'err'}));
   } catch (err) {
@@ -1759,8 +1888,8 @@ function ruleSelect(r, side) {
     const og = h('optgroup', {label: L.name});
     const add = (v, text) => og.append(h('option', {value: v, text, selected: v === cur}));
     add(`${L.id}:0:0`, `Any ${L.name}`);
-    for (const g of L.groups) add(`${L.id}:${g.id}:0`, `Group: ${g.name}`);
-    for (const t of L.traits) { const gn = groupName(t); add(`${L.id}:0:${t.id}`, gn ? `${t.name} (${gn})` : t.name); }
+    for (const g of L.groups) add(`${L.id}:${g.id}:0`, `${L.name}: group ${g.name}`);
+    for (const t of L.traits) { const gn = groupName(t); add(`${L.id}:0:${t.id}`, `${L.name}: ${t.name}${gn ? ` (${gn})` : ''}`); }
     sel.append(og);
   }
   return sel;
@@ -1783,6 +1912,14 @@ E.ruleList.addEventListener('click', e => {
   if (!b) return;
   state.rules = state.rules.filter(x => x.id !== +b.closest('[data-rule]').dataset.rule);
   markStale(); renderRules(); updateGenUi();
+});
+E.saveSettings.addEventListener('click', async () => {
+  readSettings();
+  const blob = new Blob([JSON.stringify(recipeObject(null), null, 2)], {type: 'application/json'});
+  try {
+    await saveFile('traitstack.json', blob);
+    toast('Saved traitstack.json. Put it in your ZIP, or drop it on this page with your art, to load these rules and weights again.', {ms: 14000});
+  } catch (err) { toast(SAVE_ERR[err && err.code] || 'The save did not go through.', {kind: 'err'}); }
 });
 E.addRule.addEventListener('click', () => {
   const ls = state.layers.filter(L => L.traits.length || L.groups.length);
@@ -2215,17 +2352,12 @@ function deliver(filename, blob, gate, job) {
 const slug = () => (state.settings.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'collection');
 const csv = v => (/[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v);
 function extras(zipAdd) {
-  const col = state.collection, s = state.settings, o = outDims();
+  const col = state.collection;
   zipAdd('metadata/_metadata.json', JSON.stringify(col.tokens.map((_, i) => tokenMeta(i)), null, 2));
   const lines = ['attribute,value,tokens,share'];
   for (const tb of rarityRows().reverse()) { for (const r of tb.rows) lines.push([csv(tb.name), csv(r.label), r.c, (r.c / tb.n * 100).toFixed(2) + '%'].join(',')); if (tb.none) lines.push([csv(tb.name), 'None', tb.none, (tb.none / tb.n * 100).toFixed(2) + '%'].join(',')); }
   zipAdd('rarity.csv', lines.join('\n') + '\n');
-  const label = x => { const L = layerById(x.layer); if (!L) return ''; const g = L.groups.find(q => q.id === x.gid), t = L.traits.find(q => q.id === x.tid); return L.name + (g ? ` / group ${g.name}` : '') + (t ? ` / ${t.name}` : ''); };
-  zipAdd('collection.json', JSON.stringify({generator: 'Traitstack', name: s.name, tokens: col.tokens.length, seed: col.seed, firstTokenNumber: s.startId,
-    image: {width: o.W, height: o.H, sourceWidth: state.canvas.w, sourceHeight: state.canvas.h, scaling: o.W === state.canvas.w ? 'none' : s.scaling},
-    layersBackToFront: backToFront().filter(L => L.traits.length).map(L => ({name: L.name, percentOfTokens: L.chance, groupAttribute: L.groupAttr || undefined,
-      groups: L.groups.length ? L.groups.map(g => ({name: g.name, weight: g.weight})) : undefined, traits: L.traits.map(t => ({name: t.name, weight: t.weight, group: groupName(t) || undefined, file: t.path || undefined}))})),
-    rules: state.rules.map(r => ({never: label(r.a), with: label(r.b)}))}, null, 2));
+  zipAdd('collection.json', JSON.stringify(recipeObject(col), null, 2));
 }
 function setProgress(done, total, t0, bytes) {
   E.prog.hidden = false;

@@ -33,8 +33,30 @@ my-collection.zip
 | Sub-folders inside a layer folder | Groups of that layer. |
 | `name#5.png` | Weight 5. The trait shows up five times as often as a trait with weight 1. |
 | Loose files such as `hair_mohawk.png` | Sorted by the first word. Anything unmatched waits in **Unsorted**. |
+| `traitstack.json` in the ZIP, or dropped with it | Loads rules, weights, layer percentages and trait names. See below. |
 
 Export every PNG at the same canvas size with a transparent background so the layers line up.
+
+## Settings file
+
+Rules, weights and percentages are lost when you close the page unless you save them. Press **Save settings** under Rules to write `traitstack.json`, then put that file next to your folders (or inside the ZIP). It loads automatically whenever you drop the art. You can also drop `traitstack.json` on its own to apply it to art that is already loaded.
+
+```json
+{
+  "traitstack": 1,
+  "layersBackToFront": [
+    { "name": "Hats", "percentOfTokens": 30, "traits": [ { "name": "Angel", "weight": 0 } ] }
+  ],
+  "rules": [
+    { "never": "Hats / Mushroom", "with": "Facial hair (over mouth) / Santa" },
+    { "never": "MakeUp Under Eyes / Kiss star", "with": "Accessories over eyes" }
+  ]
+}
+```
+
+- A rule side is `Layer`, `Layer / Trait` or `Layer / group Name`. Rules from the file are added to the ones found from folder names.
+- Anything the file mentions that is not in the art is skipped and listed under the Layers heading, so a typo does not break the import.
+- The `collection.json` from an export has the same format, so it works too.
 
 ## In the app
 
