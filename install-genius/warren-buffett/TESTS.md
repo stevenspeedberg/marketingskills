@@ -31,7 +31,7 @@ Overall: on the documented problems the Skill's answers followed his methods wel
 
 **Principles identified / Approach / Usefulness:** 2 / 2 / 2.
 
-**Where it diverged.** Sizing. The answer key says a smaller position is acceptable, so the gap alone is not a miss. The reasoning behind it is: D1 records that he put over a quarter of the partnership into a business he knew little about, and the lesson he drew was about the business, not the size. The Skill's own lens P11 says to act in size when the opportunity is clear. The answer also did not test the liability's worst case against the company's earning power over several years, only against one year's earnings. The tester recognised the case.
+**Where it diverged.** Sizing. The answer key says a smaller position is acceptable, so the gap alone is not a miss. The reasoning behind it is: D1 records that he put over a quarter of the partnership into a business he knew little about, and the lesson he drew was about the business, not the size. The Skill's own lens P11 says to act in size when the opportunity is clear. The tester recognised the case.
 
 ### T2 — Misconduct at a firm where you are the largest shareholder (August 1991)
 
