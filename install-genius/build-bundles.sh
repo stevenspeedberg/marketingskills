@@ -51,6 +51,6 @@ done
 if [ "${1:-}" != "" ]; then
   zip_path="$1"
   rm -f "$zip_path"
-  (cd .. && zip -qr "$zip_path" install-genius -x 'install-genius/build-bundles.sh')
+  (cd .. && zip -qr "$zip_path" install-genius)
   echo "wrote $zip_path ($(wc -c < "$zip_path") bytes)"
 fi
