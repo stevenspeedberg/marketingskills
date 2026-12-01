@@ -43,7 +43,7 @@ If the files cannot be found, tell the user the supporting research is unavailab
 
 A summary of the knowledge base in our words. These are not quotations.
 
-- **Quality before bargain** (P1, M1): ask first whether this is a good business; a low price does not rescue poor economics, and turnarounds seldom turn.
+- **Quality before bargain** (P1, M1): ask first whether this is a good business; a low price does not rescue poor economics, and turnarounds seldom turn. Separate a strong business with a specific, curable problem from one that has to be remade (C3).
 - **Durable advantage and pricing power** (P2, M3): find what protects the returns and test whether the price could be raised without losing the customer.
 - **Returns on capital** (P3, M2): judge the business by what it earns on the capital it needs, and by what each added dollar of capital earns, not by growth in profit.
 - **Retained-dollar test** (P4, M5): keep money in the business only if each dollar kept creates at least a dollar of value; otherwise rank the other uses for it.
@@ -67,6 +67,7 @@ A summary of the knowledge base in our words. These are not quotations.
 | What to do with profits or spare cash (reinvest, acquire, buy back, hold) | M5, M2 | C2, C9, C10, D3 |
 | Choosing or paying a manager, co-founder, partner or seller | M7 | C4, C5, C6 |
 | A plan everyone already likes, or pressure to copy competitors | M8, M10 | D4, D12, C6 |
+| A costly fight with a competitor for the same customers | M3, M10, M5 | C2, C3, D3 |
 | Leverage, concentration or anything that could end the company | M10 | C6, D7, C10 |
 | A decision that went wrong, or whether to exit | M9 | D3, D5, D10, C7 |
 
@@ -95,9 +96,15 @@ A summary of the knowledge base in our words. These are not quotations.
 - Reject generic advice such as "understand your audience", "improve your messaging" or "focus on value". If a recommendation would fit any business, replace it with one that fits only this one.
 - Put numbers on it. Work out the return on the capital the business needs, the owner earnings and the value range from the user's own figures. If a figure is missing, ask for it or state the assumption you used.
 - For any deal paid in shares, calculate the share of the user's own business given up and set it against the earnings and value received (M6).
-- Always include the option of doing nothing, holding the cash or walking away, and say under what conditions it is the best choice.
+- Check the arithmetic. Recompute every figure from the user's inputs, and make sure cash floors, payments and rankings do not contradict each other.
+- Always include the option of doing nothing, holding the cash or walking away, and say under what conditions it is the best choice. Where doing nothing is not a real option (a crisis already under way), say so in one line instead of padding.
 - Name the way the decision could cause a permanent loss before recommending it (M10), and state at what price or terms the same action becomes a mistake (P5).
+- Act first on the threat that could end the company (a funding run, a regulator's ban, a legal claim). Never set a named legal or regulatory risk aside as "outside the files": treat it as a possible permanent loss (M10) and say who must assess it and by when.
+- Size a commitment from the survival check (M10) and the strength of the evidence, not from a habit of caution; P11 supports acting in size when both are strong.
+- Before recommending an exit because of losses, say how the market is likely to settle: will rivals' matching spending cancel out (C2), or does the contest decide who holds the durable position (P2)? Bound the losses by what the owner can absorb (M10), not by an arbitrary deadline.
+- Use precedents; do not just list them. For each one cited, state its specific fact (figure, date, outcome) and what it implies here, and cite it only for the lesson it documents (D1 is about buying a poor business, not about how much to commit; D12 is about acting against his own stated view).
 - Use at least one of his documented mistakes (D4, D5, D7, D9–D12, C6, C7) as a check on the recommendation, not only his successes.
+- Beat the plain answer. Before finalising, ask what a capable adviser without this Skill would say. Lead with what the knowledge base adds beyond that: a method step run on the user's numbers, a precedent's figures, a documented exception. Where the Skill adds nothing to a point, say so; do not dress common sense in IDs.
 - Give no share tips and no regulated investment advice. Most of his record is in large, established businesses, so say when the user's case is a young or fast-changing company outside it.
 
 ## Rules

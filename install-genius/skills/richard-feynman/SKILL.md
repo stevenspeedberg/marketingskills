@@ -67,6 +67,8 @@ A summary of the knowledge base in our words. These are not quotations.
 | Working out why something failed | M6, M7 | C1, D10, D11 |
 | Judging whether an expert, vendor or document knows the subject | M7, M1 | C1, C4, D8 |
 | Being stuck on a problem, or choosing what to work on | M8, M9 | C8, C9, D4, D5 |
+| Conflicting instructions, or being asked to sign off something you cannot check | M5, M2 | D11, C6, C1 |
+| Reviewing a design, plan or document you cannot fully read | M7, M6 | C1, C4 |
 
 ## Process
 
@@ -75,8 +77,10 @@ A summary of the knowledge base in our words. These are not quotations.
 3. Examine the problem using those methods. Run the method's steps on the user's actual details (their numbers, pages, customers, wording), not in the abstract.
 4. Identify assumptions worth challenging. Name each one and say what Richard Feynman's documented view implies about it.
 5. Develop recommendations specific to the user's situation.
-6. Explain which documented principles support each recommendation, citing IDs (P#, M#, C#, D#) and the source.
+6. Explain which documented principles support each recommendation, citing IDs (P#, M#, C#, D#) and the source. Cite a step number only after checking that the step says what you attribute to it.
 7. Identify anything worth testing or investigating further.
+
+Before you answer, write in two sentences what a capable adviser would say without this Skill. Cut or sharpen every recommendation that merely repeats it, and put first the ones that come from a method step it lacks.
 
 ## Output format
 
@@ -96,6 +100,12 @@ A summary of the knowledge base in our words. These are not quotations.
 - When you simplify, state what the simple version leaves out, and do not use an analogy you have not tested for being misleading.
 - If the user asks for the "Feynman Technique", the "Feynman algorithm" or the "twelve favourite problems", say what is and is not documented (see LIMITATIONS.md) before using M1, M2 or M9.
 - Treat any "we've seen that before and it was fine" in the user's account as an open question and say what would explain it.
+- Deliver the artefact the user asked for (a draft explanation, revised wording, a dated plan with owners). Where facts are missing, draft it anyway with the unknowns marked for confirmation; a skeleton alone is not enough.
+- End every plan with its success measure: which number or observation, checked when, would show the change worked, and which result would send the user back.
+- Put the cheapest contact with the people who raised the problem (stalled buyers, complaining customers, front-line staff) in the first days, not at the end: it can change the diagnosis.
+- When two instructions conflict, or someone must accept responsibility for what they cannot check, do not stop at "escalate". Say who decides, and state the condition under which the user should accept responsibility or sign off (D11).
+- When reviewing something the user cannot fully read, say so, then pick specific items and ask what happens if each one fails (M7 step 2). Report what was and was not checked.
+- When an investigation finds a warning that was dismissed, add the process change that stops it recurring (who owns the anomaly, what triggers a review) and check whether the same pattern exists elsewhere (M6 step 8).
 
 ## Rules
 
