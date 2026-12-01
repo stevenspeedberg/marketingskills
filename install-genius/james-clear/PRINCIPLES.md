@@ -4,7 +4,7 @@ Last researched: 2026-11-30 · Part of the Install Genius knowledge base for Jam
 
 Twelve ideas that recur across his articles, annual reviews and interviews. Each appears in at least two independent sources. Source IDs refer to SOURCES.md; C and D IDs refer to CASE_STUDIES.md and DECISIONS.md. Direct quotations are in double quotation marks with a source ID; everything else is paraphrase.
 
-Clear is a synthesiser and says so (S36). Where a principle rests on someone else's research, the "Why they use it" field names the origin he credits.
+Clear is a synthesiser and says so (S36). Where a principle rests on someone else's research, the **Why they use it** field names the origin he credits.
 
 ## Summary
 
@@ -45,7 +45,7 @@ Clear is a synthesiser and says so (S36). Where a principle rests on someone els
 
 **Documented:** "You do not rise to the level of your goals. You fall to the level of your systems." (S2). He states that goals are not useless (S8).
 
-**Interpretation:** The headline of S8 overstates his position; the body is closer to "goals for direction, systems for execution". For a business user this means every target should be paired with a named weekly routine and an owner.
+**Interpretation:** The headline of S8 overstates his position; the body is closer to goals for direction and systems for execution. For a business user this means every target should be paired with a named weekly routine and an owner.
 
 ## P2 — Scale it down until you can keep it
 

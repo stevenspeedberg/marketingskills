@@ -6,7 +6,7 @@ Source IDs (S1, S2…) refer to `SOURCES.md`. Figures taken from Berkshire Hatha
 
 ## Who they are
 
-Warren Buffett (born 30 August 1930, Omaha, Nebraska) is an American investor and business owner who ran Berkshire Hathaway as chief executive from 1970 until the end of 2025 (S43, S44). He started as a student and employee of Benjamin Graham, ran private investment partnerships from 1956 to 1969, and then turned a failing textile company into a holding company that owns insurers, a railroad, utilities, manufacturers and retailers, plus large minority stakes in listed companies (S12, S43, S44). His method changed over time: he began by buying mediocre companies at very low prices and, influenced by Charlie Munger, moved to buying good businesses at fair prices and holding them (S1, S12, S34). His main job, by his own description, was allocating capital and choosing and keeping managers, while delegating operations almost entirely (S22). He documented his reasoning, including his mistakes, in annual letters to shareholders from 1965 to 2024 (S21, S44).
+Warren Buffett (born 30 August 1930, Omaha, Nebraska) is an American investor and business owner who ran Berkshire Hathaway as chief executive from 1970 until the end of 2025 (S43, S44). He started as a student and employee of Benjamin Graham, ran private investment partnerships from 1956 to 1969, and then turned a failing textile company into a holding company that owns insurers, a railroad, utilities, manufacturers and retailers, plus large minority stakes in listed companies (S12, S43, S44). His method changed over time: he began by buying mediocre companies at very low prices and, influenced by Charlie Munger, moved to buying good businesses at fair prices and holding them (S1, S12, S34). His main job, by his own description, was allocating capital and choosing and keeping managers, while delegating operations almost entirely (S22). He documented his reasoning, including his mistakes, in annual letters to shareholders, the last of which covers 2024 (S21, S71).
 
 ## Timeline
 
@@ -75,7 +75,7 @@ Do not use this knowledge base as an authority on:
 
 | Work | Date | Access |
 |---|---|---|
-| Berkshire Hathaway chairman's letters (fiscal years 1977–2024 are online; he wrote them from 1965) | 1978–2025 | READ: relevant sections of 34 letters (S1–S21, S24–S38) |
+| Berkshire Hathaway chairman's letters (fiscal years 1977–2024 are online; the site also lists a compilation covering 1965–2024, S71) | 1978–2025 | READ: relevant sections of 36 letters (S1–S21, S24–S38) |
 | Berkshire Hathaway Owner's Manual (13 owner-related principles, intrinsic value, how Berkshire is managed) | 1996, updated since | READ (S22) |
 | Biennial memo to Berkshire managers on reputation | 26 July 2010 version | READ (reprinted in S28) |
 | Thanksgiving letters to shareholders | 10 November 2025; 16 November 2026 | READ (S23, S40) |

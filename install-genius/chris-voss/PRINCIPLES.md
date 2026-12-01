@@ -109,7 +109,7 @@ These are the ideas that recur across Voss's own writing between 2013 and 2026. 
 
 **How they evaluate different options:** He prefers too many items to too few and reports that people who held back were hit with exactly what they left out (S7).
 
-**Examples of it being used:** C9, C10, C2.
+**Examples of it being used:** C9, C10, D5.
 
 **When it might not be appropriate:** The research he leans on is about people labelling their own feelings, not about labelling someone else's (S66, S77). A long list of self-accusations can read as theatrical in a short commercial email, which is why his own email rule is one point per message (S29).
 
