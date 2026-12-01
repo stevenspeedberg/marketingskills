@@ -3,7 +3,7 @@ Last researched: 2026-11-30 · Part of the Install Genius knowledge base for War
 
 ## How the test was run
 
-The test was run on 2026-11-30 by AI agents while this pack was being built, outside Grok. One agent followed the draft Skill and the knowledge base without access to the answer key and answered all five problems in `_tests/PROBLEMS.md`. A second agent answered N1 and N2 with no Skill and no files, as a baseline. A third agent graded both sets against `_tests/ANSWER_KEY.md` and the knowledge files. All three ran on the same underlying model.
+The test was run on 2026-12-01 by AI agents while this pack was being built, outside Grok. One agent followed the draft Skill and the knowledge base without access to the answer key and answered all five problems in `_tests/PROBLEMS.md`. A second agent answered N1 and N2 with no Skill and no files, as a baseline. A third agent graded both sets against `_tests/ANSWER_KEY.md` and the knowledge files. All three ran on the same underlying model.
 
 Contamination caveat: the underlying model may already know famous episodes from Buffett's career. The tester said it recognised all three documented problems (T1 American Express, T2 Salomon, T3 the Buffalo Evening News). It said it answered from the methods and not from the outcomes, but that cannot be checked. Agreement with what he actually did on T1–T3 is therefore weak evidence that the Skill works. Disagreement is still informative.
 

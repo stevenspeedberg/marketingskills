@@ -3,7 +3,7 @@ Last researched: 2026-11-30 · Part of the Install Genius knowledge base for Dav
 
 ## How the test was run
 
-The test was run on 2026-11-30 by AI agents while this pack was built. It was not run inside the assistant the pack is meant to be imported into. One agent followed the draft Skill and the knowledge base without access to the answer key and answered all five problems in `_tests/PROBLEMS.md`. A second agent answered N1 and N2 with no Skill and no files, as a baseline. A third agent (the grader) compared both against `_tests/ANSWER_KEY.md` and the knowledge base. All three agents ran on the same underlying model.
+The test was run on 2026-12-01 by AI agents while this pack was built. It was not run inside Grok. One agent followed the draft Skill and the knowledge base without access to the answer key and answered all five problems in `_tests/PROBLEMS.md`. A second agent answered N1 and N2 with no Skill and no files, as a baseline. A third agent (the grader) compared both against `_tests/ANSWER_KEY.md` and the knowledge base. All three agents ran on the same underlying model.
 
 Contamination caveat: the underlying model may already know famous historical cases. The tester said it recognised all three documented cases (Puerto Rico, the British travel account, Schweppes). It also said the held-out rows in SOURCES.md (S19, S25, S26, S56, S58, S59) pointed it to the cases: their titles and URLs name the people, festival, tourism body and campaign involved. Agreement on T1 to T3 is therefore weak evidence that the Skill's methods produce Ogilvy-like answers on their own.
 
@@ -121,4 +121,4 @@ The baseline agent already knew Ogilvy well. Without the Skill it gave the same 
 
 ## What these tests do not show
 
-They do not show that anyone can predict what David Ogilvy would decide. The T1 to T3 matches are weakened by the tester's recognition of all three cases. The corrections above were not re-tested blind. The tests were not run inside the assistant this pack is built for: re-run them there using the prompt in Step 7 of the import guide in `install-genius/`.
+They do not show that anyone can predict what David Ogilvy would decide. The T1 to T3 matches are weakened by the tester's recognition of all three cases. The corrections above were not re-tested blind. The tests were not run inside Grok: re-run them there using the prompt in `install-genius/IMPORT-TO-GROK.md`, Step 7.

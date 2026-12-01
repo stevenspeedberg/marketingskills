@@ -3,7 +3,7 @@ Last researched: 2026-11-30 · Part of the Install Genius knowledge base for Ric
 
 ## How the test was run
 
-The test was run on 2026-11-30 by AI agents while this pack was built, outside the assistant the pack is meant for. One agent followed the draft Skill and the knowledge base and answered all five problems in `_tests/PROBLEMS.md` without access to the answer key. A second agent answered N1 and N2 with no Skill and no files (the baseline). A third agent graded both against `_tests/ANSWER_KEY.md` and checked citations against the knowledge base. All three were the same underlying model.
+The test was run on 2026-12-01 by AI agents while this pack was built, outside Grok. One agent followed the draft Skill and the knowledge base and answered all five problems in `_tests/PROBLEMS.md` without access to the answer key. A second agent answered N1 and N2 with no Skill and no files (the baseline). A third agent graded both against `_tests/ANSWER_KEY.md` and checked citations against the knowledge base. All three were the same underlying model.
 
 Contamination caveat: the model may already know famous episodes from Feynman's life. The tester said it recognised all three documented cases (T1 and T2 "the general setting", T3 "closely matches a well-known passage"). Agreement on T1–T3 is therefore weaker evidence that the Skill transfers his methods than it would be for unfamiliar cases. The baseline agent also clearly knew Feynman's popular ideas ("you must not fool yourself", explaining without jargon), which is why N1–N2 are the more telling tests.
 
@@ -134,4 +134,4 @@ Knowledge base: no corrections. The ID check found no broken references, and the
 
 ## What these tests do not show
 
-They do not show that the Skill can predict what Richard Feynman would decide, and it should not be used that way. The corrections above were not re-tested blind. The tests were not run inside the assistant this pack is built for: re-run them there using the prompt in `install-genius/IMPORT-TO-GROK.md`, Step 7.
+They do not show that the Skill can predict what Richard Feynman would decide, and it should not be used that way. The corrections above were not re-tested blind. The tests were not run inside Grok: re-run them there using the prompt in `install-genius/IMPORT-TO-GROK.md`, Step 7.

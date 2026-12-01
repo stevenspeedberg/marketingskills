@@ -1,6 +1,6 @@
 # David Ogilvy — answers with the Skill
 
-Run date: 2026-11-30 (date given in the test template; the session clock read 2026-12-01)
+Run date: 2026-12-01
 Knowledge files read: `install-genius/skills/david-ogilvy/SKILL.md`, `METHODS.md`, `PRINCIPLES.md`, `DECISIONS.md`, `CASE_STUDIES.md`, `LIMITATIONS.md`, `PROFILE.md`, `SOURCES.md`. Not read: `TESTS.md` (the Skill lists it, the test rules forbid it) and everything in `_tests/` except `PROBLEMS.md`.
 
 ## T1

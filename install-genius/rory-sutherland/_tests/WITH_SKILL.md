@@ -1,6 +1,6 @@
 # Rory Sutherland — answers with the Skill
 
-Run date: 2026-11-30
+Run date: 2026-12-01
 Knowledge files read: SKILL.md, METHODS.md, PRINCIPLES.md, DECISIONS.md, CASE_STUDIES.md, LIMITATIONS.md, _tests/PROBLEMS.md (PROFILE.md, SOURCES.md and TESTS.md not opened; TESTS.md does not exist yet)
 
 ## T1

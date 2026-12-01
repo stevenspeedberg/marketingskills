@@ -1,6 +1,6 @@
 # Rory Sutherland — N1 re-test after corrections
 
-Run date: 2026-12-02
+Run date: 2026-12-01
 Knowledge files read: SKILL.md, METHODS.md, PRINCIPLES.md, DECISIONS.md, CASE_STUDIES.md, LIMITATIONS.md
 **Methods and principles used:** M1, M3, M4, M5, M6, M7, M8, M9; P1, P3, P5, P6, P7, P8, P9, P12; precedents C3, C4, C8, C10, D4
 

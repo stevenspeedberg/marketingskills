@@ -1,6 +1,6 @@
 # James Clear — answers with the Skill
 
-Run date: 2026-11-30
+Run date: 2026-12-01
 Knowledge files read: skills/james-clear/SKILL.md, METHODS.md, PRINCIPLES.md, DECISIONS.md, CASE_STUDIES.md, LIMITATIONS.md, PROFILE.md, SOURCES.md. TESTS.md is listed by the Skill and was not opened, because the test rules forbid it.
 
 ## T1

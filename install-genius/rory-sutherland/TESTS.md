@@ -3,7 +3,7 @@ Last researched: 2026-11-30 · Part of the Install Genius knowledge base for Ror
 
 ## How the test was run
 
-The test was run on 2026-11-30 by AI agents while this pack was being built, outside the Bot platform the pack is meant for. One agent followed the draft Skill and the knowledge base without access to the answer key and answered all five problems in `_tests/PROBLEMS.md`. A second agent answered N1 and N2 with no Skill and no files. A third agent graded both against `_tests/ANSWER_KEY.md` and the knowledge base. Both answering agents ran on the same underlying model.
+The test was run on 2026-12-01 by AI agents while this pack was being built, outside Grok. One agent followed the draft Skill and the knowledge base without access to the answer key and answered all five problems in `_tests/PROBLEMS.md`. A second agent answered N1 and N2 with no Skill and no files. A third agent graded both against `_tests/ANSWER_KEY.md` and the knowledge base. Both answering agents ran on the same underlying model.
 
 Contamination caveat: the underlying model may already know famous cases from Sutherland's talks. The tester said it recognised T2 and T3 "partly" and T1 not at all, so agreement on T2 and T3 is weaker evidence than it looks. The baseline also clearly knew Sutherland's general ideas (it mentions price as a signal, regret and testing things that make no sense), which makes the N1 and N2 comparison a hard one for the Skill.
 
@@ -102,9 +102,27 @@ Overall: the draft Skill makes answers more honest about evidence and better at 
 
 **Knowledge base.** No corrections. The sampled IDs and source attributions in the knowledge base are accurate; the citation errors found were in the test answers, not the files.
 
+## Re-test after corrections (N1 only)
+
+Because N1 is the acceptance test named in the article this pack is built from, it was run once more on 2026-12-01 against the corrected Skill. A fresh AI agent followed the corrected Skill and the knowledge base. It did not open this file, the earlier answers or the answer key. The full answer is in `_tests/WITH_SKILL_RETEST_N1.md`.
+
+| Criticism of the first N1 answer | In the re-test |
+|---|---|
+| Never looked at the moment people leave before recommending | Opens with the moment as the visitor meets it and three candidate causes, one of them outside behavioural science (a mismatch between the listed price and the checkout price) |
+| The answer without the Skill was better at finding out why people leave | Now leads with funnel counts by step, replays of 30 abandoned sessions, a one-question exit prompt, support logs and a price-mismatch audit, and ranks these first in the next tests |
+| A "change our mind" result for only one of seven recommendations | All seven recommendations carry a measure and a "change our mind" result |
+| "Fewer hotels per search" aimed at the wrong moment | Moved to after selection (chosen hotel beside one runner-up) and measured per search session |
+| C8 described as a proven result | Stated as a precedent with no reported outcome |
+| No line-by-line audit of the booking page (M4) | Partly met. A wording audit is now a recommendation with three test cells, but the agent had no real page to audit, so it describes a typical one |
+| Barely touched price framing at the last step (M9) | One recommendation now uses a true, verifiable comparison beside the price |
+
+**Judgement.** The corrected Skill passes the pass mark more convincingly: every item is something to investigate or test on the site, each is tied to a method or precedent with its evidence weakness stated, and diagnosis comes before prescription. The one direct quotation it uses appears in PRINCIPLES.md with its source (S5), and the figures it cites match CASE_STUDIES.md and METHODS.md.
+
+**How much weight to give this.** Less than the first test. It is a single run. The answer was allowed 800 to 1,100 words against 400 to 700 the first time, so some of the gain is simply room. It was assessed by the agent coordinating the build against the first grader's criticisms, not by a separate blind grader, and it was not compared with a fresh answer written without the Skill.
+
 ## Known weak spots
 
-- **Finding the one cheap cause.** In all three documented cases the Skill produced a broad list instead of the single overlooked cause. The new diagnosis paragraph should help, but it is untested.
+- **Finding the one cheap cause.** In all three documented cases the Skill produced a broad list instead of the single overlooked cause. The new diagnosis paragraph helped on the N1 re-test, but it has not been re-tested on the documented cases.
 - **Beating an informed baseline.** The underlying model already knows Sutherland's general ideas, so on new problems the Skill adds mainly discipline (evidence labels, limits, test design, documented precedents) rather than different ideas.
 - **Pricing.** The knowledge base has no documented method for setting a price level, measuring willingness to pay or designing tiers. N2-type questions rest on D3 (one self-described lucky case) and C10 (one sentence).
 - **Measured outcomes.** Most precedents are self-reported or have no result (C3, C8). The Skill can say what is worth testing, not what will work.
@@ -113,4 +131,4 @@ Overall: the draft Skill makes answers more honest about evidence and better at 
 
 ## What these tests do not show
 
-They do not show that the Skill can predict what Rory Sutherland would decide. The corrections above were not re-tested blind. The tests were not run inside the user's own Bot platform: re-run them there using the prompt in the import guide in the `install-genius/` folder, Step 7 ("Re-run the tests").
+They do not show that the Skill can predict what Rory Sutherland would decide. Apart from the single N1 re-test recorded above, the corrections were not re-tested. The tests were not run inside Grok: re-run them there using the prompt in `install-genius/IMPORT-TO-GROK.md`, Step 7.

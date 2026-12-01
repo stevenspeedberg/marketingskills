@@ -3,7 +3,7 @@ Last researched: 2026-11-30 · Part of the Install Genius knowledge base for Jam
 
 ## How the test was run
 
-The test was run on 2026-11-30 by AI agents while this pack was being built, outside the assistant the pack is meant to be installed in. One agent followed the draft Skill and the knowledge base without access to the answer key and answered all five problems (`_tests/WITH_SKILL.md`). A second agent answered N1 and N2 with no Skill and no files (`_tests/BASELINE.md`). A third agent graded both against `_tests/ANSWER_KEY.md` and the knowledge base. Both test arms were produced by the same underlying model.
+The test was run on 2026-12-01 by AI agents while this pack was being built, outside Grok. One agent followed the draft Skill and the knowledge base without access to the answer key and answered all five problems (`_tests/WITH_SKILL.md`). A second agent answered N1 and N2 with no Skill and no files (`_tests/BASELINE.md`). A third agent graded both against `_tests/ANSWER_KEY.md` and the knowledge base. Both test arms were produced by the same underlying model.
 
 Contamination caveat: the underlying model may already know famous episodes from James Clear's career. The tester flagged all three documented problems (T1–T3) as recognised from background knowledge, so agreement on T1–T3 is weak evidence that the Skill works. The knowledge base also leaks part of the T1 and T2 outcomes: PROFILE.md's timeline records that the weekly 3-2-1 newsletter started in 2019 and that the book came out on 16 October 2018, D5 repeats the publication date, and CASE_STUDIES.md C1 mentions "his weekly newsletter" in its 2019 row. Only the N1–N2 comparison with the baseline is close to a fair test.
 
@@ -115,4 +115,4 @@ Overall: on the problems where it could not have known the answer, the Skill gav
 
 ## What these tests do not show
 
-They do not show that the Skill can predict what James Clear would decide. It is not designed to, and T1–T3 were recognised by the tester, so matching his choices says little. The corrections above were not re-tested blind. The tests were not run inside the assistant this pack is meant for: re-run them there using the re-test prompt in Step 7 of the import guide in `install-genius/`.
+They do not show that the Skill can predict what James Clear would decide. It is not designed to, and T1–T3 were recognised by the tester, so matching his choices says little. The corrections above were not re-tested blind. The tests were not run inside Grok: re-run them there using the prompt in `install-genius/IMPORT-TO-GROK.md`, Step 7.

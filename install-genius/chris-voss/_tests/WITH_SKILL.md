@@ -1,6 +1,6 @@
 # Chris Voss — answers with the Skill
 
-Run date: 2026-11-30
+Run date: 2026-12-01
 Knowledge files read: METHODS.md, PRINCIPLES.md, DECISIONS.md, CASE_STUDIES.md, LIMITATIONS.md, PROFILE.md, SOURCES.md. TESTS.md does not exist and was skipped.
 
 All quoted lines marked "Draft" are this Bot's wording, not Chris Voss's. The only line taken from the files as his wording is "Why would you ever pick us?" (S14).

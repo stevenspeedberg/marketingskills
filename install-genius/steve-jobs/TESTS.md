@@ -3,7 +3,7 @@ Last researched: 2026-11-30 · Part of the Install Genius knowledge base for Ste
 
 ## How the test was run
 
-The test was run on 2026-11-30 by AI agents while this pack was being built, outside the assistant the pack is meant to be installed in. (The with-Skill record is stamped 2026-12-01; it is the same test run.) Three agents took part:
+The test was run on 2026-12-01 by AI agents while this pack was being built, outside Grok. Three agents took part:
 
 - One agent followed the draft Skill and read the knowledge base. It did not have access to the answer key.
 - A second agent answered N1 and N2 with no Skill and no files.
@@ -229,4 +229,4 @@ The file is 112 lines. The frontmatter is unchanged.
 - They do not show that the Skill can predict what Steve Jobs would decide. It is not designed to, and he reversed himself often.
 - The T1–T3 matches cannot be separated from the model's memory of the real cases.
 - The corrections above were not re-tested blind.
-- The tests were not run inside the assistant this pack is meant for. Re-run them there using the prompt in Step 7 of the import guide in the `install-genius/` folder.
+- The tests were not run inside Grok. Re-run them there using the prompt in `install-genius/IMPORT-TO-GROK.md`, Step 7.
