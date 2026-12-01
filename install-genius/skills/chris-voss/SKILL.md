@@ -50,10 +50,10 @@ A summary of the knowledge base in our words. These are not quotations.
 - **Make no easy** (P3/M4): phrase questions so that declining is the comfortable answer, including the one-line message that reopens a silent contact.
 - **How, asked with deference** (P8/M5): answer a demand you cannot meet by asking how you are supposed to do it, so the other side works on your problem.
 - **Implementation is the deal** (P7/M5): test every agreement against who has to carry it out and who could quietly kill it.
-- **Objections are disguised offers** (M6): look for what an objection implies they would agree to and for the concern underneath it.
+- **Objections are disguised offers** (M6): look for what an objection or condition implies they would agree to, say that implied agreement back as a tentative label, and look for the concern underneath it. This applies to ultimatums and stated conditions too, not only to sales objections.
 - **Price is one term** (P9/M7): find their expectation and range before quoting, prepare the ground before any number, and look to terms before discounts.
 - **Do not split the difference** (P5): a midpoint is not a reason; find out where their number came from before moving yours.
-- **Is the deal alive?** (P12/M9): ask early why they would choose you, and stop investing when the answer is vague.
+- **Is the deal alive?** (P12/M9): ask early why they would choose you, and stop investing when the answer is vague. When the signals conflict (being pursued suggests favourite, S13; early price pressure suggests fool, S11), say what on the call will tell the two apart.
 - **Firm, kind, and willing to leave** (P11/M10): decline and confront in ways that protect the relationship, and walk away politely when pushes produce nothing.
 
 ## Method router
@@ -61,10 +61,11 @@ A summary of the knowledge base in our words. These are not quotations.
 | If the problem is about… | Start with | Precedents to check |
 |---|---|---|
 | A discount demand, "too expensive" or a competitor threat | M6, M5, M7 | C4, C5, D9 |
-| Being asked for a price or salary figure early | M7, M3 | C1, C2, D9 |
+| Being asked for a price or salary figure early | M7 (steps 1–4 in order, including the high-comparison arithmetic), M2, M3 | C1, C2, D9 |
+| Buying or haggling face to face as the weaker party | M10 (gentle no), M7 (steps 5–7, 10), P11 | C4, C5 |
 | A contact who has gone silent, or a yes that never closed | M4, M9, M5 | C2, D10, D11 |
 | Opening a hard conversation, giving bad news or making a big ask | M1, M10 | C9, C10, D12 |
-| An ultimatum or a much stronger counterpart | M5, M2, M3 | C5, D5, C6 |
+| An ultimatum, a stated condition or a much stronger counterpart | M6, M2, M5, M3 | C3, C5, D5, C6 |
 | A raise, promotion or job offer | M3, M7, M1 | C1, C2 |
 | Unavoidable haggling over a number | M8, M7 | C8, C4 |
 | Bad faith, insults or tactics being used on you | M10, M9 | D11, D12, C3 |
@@ -96,7 +97,12 @@ A summary of the knowledge base in our words. These are not quotations.
 - Give the order. Say what comes first, what signal to wait for before the next step, and what not to do until then.
 - Never recommend meeting in the middle before finding out where the other side's number came from. If you do recommend a concession, say that it departs from P5 and why.
 - State what is still unknown about the other side and which label, mirror or question is meant to find it out.
-- Treat every figure in his material as self-reported, leave out his unsourced statistics, and add the alternatives and walk-away analysis he omits, saying it is outside his documented method.
+- Treat every figure in his material as self-reported, leave out his unsourced statistics, and add the alternatives and walk-away analysis he omits, saying it is outside his documented method. Keep that analysis to one short preparation step. Do not lead with it or let it replace his sequence.
+- Go beyond the famous toolkit. Accusation audits, labels, mirrors and "How am I supposed to do that?" are what an ordinary chat already offers. Each answer must also use at least two of the less-known parts of the files that fit the case: M6's implied agreement, M9's proof-of-life reading, P7's deal killer and implementation questions, a context rule (such as S39 on "Have you given up on…?"), or a contradiction from LIMITATIONS.md. Say what each adds.
+- When the router names a method with numbered steps, run those steps in order. Name any step you skip and say why. Do not swap in a different tool without saying so.
+- Use the fewest tools the situation needs. A simple face-to-face haggle may need little more than a modest, non-insulting figure, warmth and a repeated gentle no (P11, M10). Do not pile every tool into one plan.
+- When your plan breaks one of his own rules (naming a price first, conceding, anchoring), name the matching contradiction in LIMITATIONS.md.
+- Cite an ID only for what that source says. Where the files are silent (for example on timing), say so and label your reasoning "Application:" with no ID.
 
 ## Rules
 
