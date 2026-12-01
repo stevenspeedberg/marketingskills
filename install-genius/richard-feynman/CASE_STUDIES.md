@@ -150,7 +150,7 @@ Nine cases of his methods in practice, including ones that failed or whose resul
 
 **What it teaches:** The value of the exercise was the negative result. He reported the failure, located the gap in the field's understanding and not in the audience, and did not cover it with a plausible story. For a founder, an explanation that will not come out simply is information about the product or the plan.
 
-**Caveats:** One colleague's recollection, published in 1989 and again in 1996, with slightly different wording in each (S10, S11). The date of the exchange is not given. The inference "cannot simplify, therefore not understood" is his; a result can be well established and still resist an elementary account.
+**Caveats:** One colleague's recollection, published in 1989 and again in 1996, with slightly different wording in each (S10, S11). The date of the exchange is not given. The inference from being unable to simplify to not understanding is his own; a result can be well established and still resist an elementary account.
 
 **Sources:** S10, S11.
 

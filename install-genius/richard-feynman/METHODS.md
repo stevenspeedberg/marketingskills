@@ -64,7 +64,7 @@ The step lists and "questions to ask" are our wording throughout.
 
 **Worked example:** C2 (the Rio students and the law they could recite). The textbook version is in C4, where he counted new words against facts learned. His own statement of the test: "Without using the new word which you have just learned, try to rephrase what you have just learned in your own language." (S31, quoting the 1966 talk).
 
-**When it might not be appropriate:** Names are needed to communicate, as he admitted (S6). Do not strip terms from a contract, a specification or a regulated claim. The test tells you that a gap exists; it does not fill it. The popular advice to "explain it to a child" or "a twelve-year-old" (S32, S33) is a later embellishment: his documented benchmark was an ordinary adult for school material (S5) and a first-year university student for physics (S10).
+**When it might not be appropriate:** Names are needed to communicate, as he admitted (S6). Do not strip terms from a contract, a specification or a regulated claim. The test tells you that a gap exists; it does not fill it. The popular advice to explain it to a child or a twelve-year-old (S32, S33) is a later embellishment: his documented benchmark was an ordinary adult for school material (S5) and a first-year university student for physics (S10).
 
 ---
 
@@ -111,7 +111,7 @@ The step lists and "questions to ask" are our wording throughout.
 
 ## M3 — Rebuild it from a blank page
 
-**Type:** Reconstructed by us from repeated behaviour. The "notebook of things I don't know about" detail is reported by his biographer, not by him, and we know it only through a search summary.
+**Type:** Reconstructed by us from repeated behaviour. The detail of a notebook kept for things he did not know is reported by his biographer, not by him, and we know it only through a search summary.
 
 **Evidence:** Strong for the habit of re-deriving, Thin for the notebook routine · **Sources:** S6, S11, S10, S7, S46, S37 · **Built on:** P6, P1
 

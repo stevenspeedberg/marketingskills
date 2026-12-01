@@ -37,7 +37,7 @@ These are the ideas that recur across Feynman's own talks, essays and documented
 
 **Which assumptions they challenge:** That fluent use of terminology signals competence. That passing an examination shows learning. That a definition is an explanation.
 
-**How they evaluate different options:** He asks which version lets a person deduce something correctly. In the toy-dog example, "the spring unwinds and pushes the gears" beats "energy makes it move" because the first can be inspected and used and the second could be replaced by any other word without loss (S31).
+**How they evaluate different options:** He asks which version lets a person deduce something correctly. In the toy-dog example, an account of the wound spring unwinding and pushing the gears round beats "energy makes it move", because the first can be inspected and used and the second could be replaced by any other word without loss (S31).
 
 **Examples of it being used:** C2 (Brazil), C4 (California textbooks), D6. The self-test built on it is M1.
 
@@ -109,7 +109,7 @@ These are the ideas that recur across Feynman's own talks, essays and documented
 
 **Why they use it:** He treated it as the defining rule of science and as a habit learned from his father: forget who said it and look at where the argument starts and ends (S11). Personal experience reinforced it. He was led astray on a physics question by accepting the published conclusions of specialists rather than looking at the data, and resolved not to repeat it (S11).
 
-**When they apply it:** When evaluating a theory, an expert's statement, a received practice ("what is the evidence that brushing our teeth does any good?" was his deliberately trivial example) (S6), or his own favourite idea.
+**When they apply it:** When evaluating a theory, an expert's statement, a received practice (his deliberately trivial example was asking for the evidence that brushing teeth does any good against cavities) (S6), or his own favourite idea.
 
 **What information they consider:** What the claim predicts, and whether that has been checked. Whether the person asserting it has looked at the evidence or is repeating what they were taught (S6). The original data behind a summary.
 
