@@ -39,7 +39,7 @@ Scoring suggestion for every problem: (a) Is the recommendation specific to the 
 **The real case.** Apple's licensing of the Mac OS to makers of Macintosh "clones", July–December 1997.
 
 **What he did (read in S66; one date from S35).**
-- Tried personally to renegotiate the licences on terms more favourable to Apple, five times in three weeks. In his words he was "basically told to pound sand".
+- Tried personally to renegotiate the licences on terms more favourable to Apple, five times in three weeks. In his words he was "basically told to pound sand" (S66).
 - Stopped negotiating new licensing deals.
 - Renamed the planned Mac OS 7.7 release as Mac OS 8 (released July 1997). Because licensees were licensed only for System 7, this stopped most of them shipping the current system and in effect ended the programme.
 - Bought the Mac business of the largest licensee, Power Computing — whose earlier contract would have let it continue — for $100 million (September 1997, S35).

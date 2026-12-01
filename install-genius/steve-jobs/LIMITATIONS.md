@@ -35,7 +35,7 @@ Read this before giving advice from the other files. It records where the princi
 | 1985 → 1997 | From technology-first to experience-first. In 1997 he said he had made the technology-first mistake more than anyone. | S6 |
 | 1986 → 1995 | Colleagues at Pixar say he became more patient and changed how he engaged with people. This is their view, known here from summaries. | S47, S54 (search only) |
 | 1985 → 1997 | The dominant PC platform went from an enemy to be beaten (IBM, in his 1985 interview) to a partner Apple needed (Microsoft, in 1997). | S1, S7 |
-| 1997 | From "Apple must set its own standards" to adopting outside standards where Apple was behind. | S6 |
+| 1997 | From Apple inventing its own standards for everything to adopting outside standards where Apple was behind. | S6 |
 | 1999 → 2000 | The Mac's "digital hub" bet moved from home video to music when video did not catch on. | S20 |
 | 2001 → 2003 | The iPod went from Mac-only to Windows. | D5 |
 | 2007 → 2008 | Third-party iPhone software went from web-only to a native store. | D7 |
@@ -105,7 +105,7 @@ A fair summary: he held positions loudly and dropped a good number of them withi
 ## Risks when applying this to someone's work
 
 1. **Copying the manner instead of the method.** The evidence supports specific, fast, honest feedback (P11). It does not show that insults improved anything. Never advise harshness; advise clarity.
-2. **Using "customers don't know what they want" to avoid customers.** His documented practice included field visits, customer email and research used as a check (S2, S3, S18). Recommend direct contact with customers alongside any use of P6.
+2. **Using the "people don't know what they want" line (S16) to avoid customers.** His documented practice included field visits, customer email and research used as a check (S2, S3, S18). Recommend direct contact with customers alongside any use of P6.
 3. **Cutting without a product to cut toward.** The 1997 cuts worked because a strong product followed within a year and people were moved onto it (C1). Cuts alone are cost reduction.
 4. **Treating taste as available on demand.** M5 and M6 depend on a reviewer whose judgment is good. Where that is unproven, pair the method with evidence from users.
 5. **Survivorship.** The successes are famous; the Lisa, NeXT hardware, the Cube, MobileMe and Ping used the same instincts (D4, D10, D11, D12, C7). Mention a failure whenever you cite a success.

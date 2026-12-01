@@ -91,7 +91,7 @@ Ten cases of the methods in use. Five are commercial or everyday cases published
 
 **Result:** The second time, the broker said calmly that if the client wanted to live there they would have to pay it. The deal was done at that price, with the earlier concession on terms (S31).
 
-**What it teaches:** The question found the room that existed and then found the limit. Voss treats the flat "you'll have to" as a successful result: the student learned there was nothing more without damaging the deal.
+**What it teaches:** The question found the room that existed and then found the limit. Voss treats the flat answer, that the client would simply have to pay, as a successful result: the student learned there was nothing more without damaging the deal.
 
 **Caveats:** The price did not move. No figures are given. A reader looking for proof that deference beats market power will not find it here; the stronger party kept its price.
 

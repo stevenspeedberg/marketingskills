@@ -9,7 +9,7 @@ Politics, public controversies and personal life are out of scope for this knowl
 ## Exceptions and boundary conditions
 
 - **First-principles reasoning is for new or blocked problems, not everything.** He says most of life has to run on analogy because reasoning from scratch costs too much mental effort (S6). Use P1 and M2 when an accepted limit blocks an important goal.
-- **A true premise can still be the wrong one.** "Humans drive with eyes, so cameras are enough" is physically defensible and did not settle whether removing radar was safe (D9). "Tunnel cost scales with area" is correct and did not produce a transport system cities wanted (C8). First principles reopens a question; a test closes it.
+- **A true premise can still be the wrong one.** The premise that people drive with their eyes, so cameras should be enough, is physically defensible and did not settle whether removing radar was safe (D9). The premise that tunnel cost scales with area is correct and did not produce a transport system cities wanted (C8). First principles reopens a question; a test closes it.
 - **Deletion needs a cheap, fast way to notice and reverse a mistake.** The "add back 10%" rule (P4) assumes you can tell quickly that something was needed and put it back. That holds for a bracket on a test engine. It does not hold where the failure is rare, delayed, or harms someone before it is detected.
 - **Requirements owned by law, regulators or contracts cannot be deleted by the team.** They can be questioned and renegotiated. C7 shows a fast build colliding with environmental permitting.
 - **A high cost ratio is not proof of waste.** Labour, testing, certification and safety margin are real costs. One reviewer criticises the "idiot index" for treating all of them as inefficiency (S54).
@@ -20,12 +20,12 @@ Politics, public controversies and personal life are out of scope for this knowl
 
 ## Contradictions in their own work
 
-- **"Automate last" against a career of automation bets.** He formulated P5 after the Model 3 line failed (D7), yet his largest later commitments are to self-driving and humanoid robots, both promised years before they worked (D12, S8).
-- **"The best part is no part" against the Model X and Cybertruck.** Falcon-wing doors and an unconventional steel body added complexity that delayed both vehicles; Tesla itself called the first "hubris" (D6, D11).
-- **"Don't be confident and wrong" against the self-driving predictions.** The biography corollary (S11) sits beside statements such as being certain of feature-complete self-driving within the year, which did not happen (S22).
-- **"Solicit negative feedback" against overruling and dismissing critics.** Engineers who objected to removing radar were overruled (S33), and employees who criticised him at Twitter were dismissed (S26).
-- **"Question every requirement, even mine" against requirements he imposes.** Isaacson describes the camera-only approach as an article of faith (S10).
-- **"Delete, then add back 10%" is stated with different numbers.** He says 10% (S1, S11); Isaacson, recalling it in an interview, said 20% (S10). The rule is a heuristic, not a measurement.
+- **Automating last, against a career of automation bets.** He formulated P5 after the Model 3 line failed (D7), yet his largest later commitments are to self-driving and humanoid robots, both promised years before they worked (D12, S8).
+- **Deleting parts, against the Model X and Cybertruck.** His rule is "the best part is no part" (S15). Falcon-wing doors and an unconventional steel body added complexity that delayed both vehicles; Tesla itself called the first "hubris" (D6, D11).
+- **Not being confidently wrong, against the self-driving predictions.** The biography corollary on this (S11) sits beside statements such as being certain of feature-complete self-driving within the year, which did not happen (S22).
+- **Seeking negative feedback, against overruling and dismissing critics.** Engineers who objected to removing radar were overruled (S33), and employees who criticised him at Twitter were dismissed (S26).
+- **Questioning every requirement including his own, against requirements he imposes.** Isaacson describes the camera-only approach as an article of faith (S10).
+- **The add-back rule is stated with different numbers.** He says 10% (S1, S11); Isaacson, recalling it in an interview, said 20% (S10). The rule is a heuristic, not a measurement.
 - **Internal targets and external promises are mixed.** He defends aggressive internal timelines (S8) but states the same dates publicly, where missing them has legal and reputational cost (S22, S17).
 
 ## Changes in their thinking

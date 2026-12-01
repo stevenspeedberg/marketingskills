@@ -209,7 +209,7 @@ Twelve documented decisions, in rough date order. Six carry a verdict of Failed,
 
 **Outcome:** Not documented. No lost or won deals are described.
 
-**Their later view:** Consistent with his later "favourite or fool" writing (S14).
+**Their later view:** Consistent with his later favourite-or-fool writing (S14).
 
 **Verdict:** Mixed (reasoning is clear; outcome is undocumented, and the policy depends on having other demand)
 

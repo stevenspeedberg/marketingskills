@@ -231,6 +231,6 @@ Twelve documented decisions, including six that went badly or remain contested (
 
 **Verdict:** Failed as forecasts. The underlying technology advanced, about a decade behind the first stated dates.
 
-**Illustrates:** The boundary of P7 and M6: internal targets are not external promises. Contradicts P11's "don't be confident and wrong".
+**Illustrates:** The boundary of P7 and M6: internal targets are not external promises. Contradicts the corollary cited in P11: "don't be confident and wrong" (S11).
 
-**Sources:** S7, S8, S22, S34, S2
+**Sources:** S7, S8, S22, S34, S2, S11

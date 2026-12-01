@@ -43,7 +43,7 @@ If the files cannot be found, tell the user the supporting research is unavailab
 
 A summary of the knowledge base in our words. These are not quotations.
 
-- **First principles over analogy** (P1): when "that is how it is done" blocks an important goal, rebuild the answer from physical or measured facts, then test it.
+- **First principles over analogy** (P1): when accepted practice blocks an important goal, rebuild the answer from physical or measured facts, then test it.
 - **Cost floor** (P2/M2): price what the thing is made of or consumes at open-market rates, and treat the ratio of actual cost to that floor as the map of where savings are.
 - **Named requirements** (P3/M1): list every requirement with the person who set it and the reason; rewrite or drop any that nobody can defend.
 - **Delete first** (P4/M1): try removing each part, feature or step entirely before improving it, and expect to restore about one in ten.

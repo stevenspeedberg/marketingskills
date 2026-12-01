@@ -21,7 +21,7 @@ These are working methods that can be run on a problem the user brings. Each say
 ## M1 — The five-step process
 
 **Type:** Named by them (he calls it an "algorithm" and a "mantra")
-**Evidence:** Strong · **Sources:** S1, S11, S46, S51, S55, S15 · **Built on:** P3, P4, P5
+**Evidence:** Strong · **Sources:** S1, S11, S46, S51, S55, S15, S10 · **Built on:** P3, P4, P5
 
 **What it is:** A fixed sequence for improving any design or process: make the requirements less dumb, delete parts and steps, simplify or optimise, accelerate, automate. The order is the method.
 
@@ -65,7 +65,7 @@ These are working methods that can be run on a problem the user brings. Each say
 
 **What it is:** Calculate what a product would cost if you paid only for its constituents at market prices, compare that with the current price, and explain the difference line by line.
 
-**Why they use it:** It replaces "it has always cost this much" with a ratio. A large ratio means most of the price is design and process, which can be changed (S48, S54).
+**Why they use it:** It replaces an appeal to historical price with a ratio. A large ratio means most of the price is design and process, which can be changed (S48, S54).
 
 **When they apply it:** Before entering an industry (rockets, batteries), when comparing materials, and when a quoted price seems high (S10, S12, S49).
 
@@ -214,7 +214,7 @@ These are working methods that can be run on a problem the user brings. Each say
 ## M6 — Tight-schedule iteration loop
 
 **Type:** Named in part by them (the schedule rule); loop reconstructed by us
-**Evidence:** Strong for the behaviour; outcomes mixed · **Sources:** S15, S8, S9, S16, S42, S2, S22 · **Built on:** P7, P11
+**Evidence:** Strong for the behaviour; outcomes mixed · **Sources:** S15, S8, S9, S16, S42, S2, S22, S17 · **Built on:** P7, P11
 
 **What it is:** Run development as short cycles of build, real test, diagnose, change, against a deliberately aggressive internal schedule.
 
@@ -292,7 +292,7 @@ These are working methods that can be run on a problem the user brings. Each say
 ## M8 — Negative-feedback review ("how wrong is it?")
 
 **Type:** Reconstructed by us from his stated advice and documented reversals
-**Evidence:** Moderate · **Sources:** S6, S13, S15, S3, S11, S50, S16 · **Built on:** P11
+**Evidence:** Moderate · **Sources:** S6, S13, S15, S3, S11, S50, S16, S21, S26, S32, S33, S49 · **Built on:** P11
 
 **What it is:** A deliberate search for what is wrong with a design or plan, followed by a public correction when the evidence comes in.
 
@@ -328,7 +328,7 @@ These are working methods that can be run on a problem the user brings. Each say
 ## M9 — Staged market entry (the master-plan ladder)
 
 **Type:** Named by them (the "master plan")
-**Evidence:** Strong for the plan; results mixed at the last step · **Sources:** S5, S53, S4, S44, S18, S17 · **Built on:** P12, P2
+**Evidence:** Strong for the plan; results mixed at the last step · **Sources:** S5, S53, S4, S44, S18, S17, S27 · **Built on:** P12, P2
 
 **What it is:** When a new technology is too expensive to sell cheaply at first, start with a low-volume, high-price product, and use the revenue and learning to fund successively cheaper, higher-volume products.
 

@@ -102,13 +102,13 @@ Two cautions apply to every method. First, the evidence that these work is Voss'
 ## M3 — Summary to "that's right"
 
 **Type:** Named by them
-**Evidence:** Strong · **Sources:** S18, S19, S20, S36, S53, S28, S39, S44 · **Built on:** P1, P2
+**Evidence:** Strong · **Sources:** S18, S19, S20, S36, S53, S28, S39, S44, S55 · **Built on:** P1, P2
 
 **What it is:** A full restatement of the other side's position: their facts as they see them plus the feelings attached, in your words, complete enough that the natural reply is "that's right" (S44, S18).
 
 **Why they use it:** He treats "that's right" as the point where the other side feels understood and begins to move (S6). He also uses it to recover from his own anger (S28).
 
-**When they apply it:** At an impasse; before making an ask or naming terms; after a silent counterpart replies; when the other side tries to use leverage (S18, S39, S20).
+**When they apply it:** At an impasse; before making an ask or naming terms; after a silent counterpart replies; when the other side tries to use leverage; and in a raise conversation, after asking a manager which work matters most (S18, S39, S20, S55).
 
 **What information they consider:** Their version of events, the consequences they fear, and their criticisms of you (S36).
 
@@ -260,7 +260,7 @@ Two cautions apply to every method. First, the evidence that these work is Voss'
 
 **Why they use it:** "He or she who names the price first loses" (S10) is his default, on the grounds that the other side's number is information and that an early number from you is used to squeeze you or someone else (S11). He also holds that anything won too easily is undervalued (S10).
 
-**When they apply it:** Sales quotes, salary talks, purchases, and any moment someone says "what's your best price?".
+**When they apply it:** Sales quotes, salary talks, purchases, and any moment someone asks for your best price.
 
 **What information they consider:** Their range, their research, their comparison point, and whether a seller is defending the price, which he reads as a sign it is soft (S11, S17).
 
@@ -353,7 +353,7 @@ A seller would mirror the percentages downward from a high opening. Treat every 
 
 **When they apply it:** When a prospect stays interested but never decides, when you are pressed for a quick price, and in hiring interviews (S14, S11).
 
-**What information they consider:** Whether the answer is specific to you or generic; whether they hand the burden back with something like "that's for you to convince me" (S14).
+**What information they consider:** Whether the answer is specific to you or generic; whether they hand the burden back by saying it is up to you to convince them (S14).
 
 **Which assumptions they challenge:** That asking sounds insecure. He frames it as efficiency (S14).
 
@@ -399,7 +399,7 @@ A seller would mirror the percentages downward from a high opening. Treat every 
 
 1. **Bad news:** say that bad news is coming, pause, then give it plainly. Do not open with small talk (S29, S54).
 2. **Declining:** name something you can honestly appreciate in their offer, pause, then say you are sorry but you cannot do that (S24). If there is nothing sincere to appreciate, skip the appreciation.
-3. **Confronting behaviour:** use three parts: "When you [behaviour], I feel [reaction], because [the consequence for what they want]" (S22).
+3. **Confronting behaviour:** use three parts in order: when you [their behaviour], I feel [your reaction], because [the consequence for what they want] (S22).
 4. **Email:** one point per message, about five lines at most, softening phrases where the content is negative, and a true positive statement at the end (S29).
 5. **Testing the limit before leaving:** push gently twice. If nothing moves, summarise the situation and wait (S27).
 6. **Leaving:** say it sounds as if there is nothing you can say to make the deal, express regret, wish them well and invite them to return (S27).

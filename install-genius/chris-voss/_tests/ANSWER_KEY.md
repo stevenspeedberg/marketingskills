@@ -78,7 +78,7 @@ No documented answer exists. A good answer applies the knowledge base to the fac
 
 | Element | IDs | What it looks like in this case |
 |---|---|---|
-| Do not answer the email with a number or a counter | P9, M7, M10 | Keep the reply to one point and move the substance to Thursday's call; no "we can do 15%" |
+| Do not answer the email with a number or a counter | P9, M7, M10 | Keep the reply to one point and move the substance to Thursday's call; no counter such as an offer of 15% |
 | Read the situation: favourite or fool | P12, M9, P6 | A paid pilot with good usage suggests the deal is alive; the ultimatum by email and the unknown source of 30% are things to find out, not facts |
 | Open the call by naming their pressure and their view of you | P1, P4, M1 | An accusation audit about being the expensive option, and a label about the pressure she seems to be under |
 | Mirror and label the ultimatum | M2, P10 | Mirror the 30% and the competitor; stay silent; see which one she expands on |

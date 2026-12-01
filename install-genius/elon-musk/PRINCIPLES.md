@@ -25,13 +25,13 @@ Figures marked "self-reported" come from Musk or his companies and were not inde
 
 ## P1 — Reason from first principles, not by analogy
 
-**Evidence:** Strong · **Sources:** S6, S3, S12, S13, S2, S1, S10
+**Evidence:** Strong · **Sources:** S6, S3, S12, S13, S2, S1, S10, S47, S48
 
 **What it is:** Break a problem down to facts that are known to be true, such as physical laws, material quantities and measured prices, and build the conclusion upward from them. Musk's own summary is to "boil things down to their fundamental truths and reason up from there" (S6). The opposite is reasoning by analogy: doing something because it resembles what others do.
 
-**Why they use it:** He says analogy limits you to small variations on what exists, while physics has a record of finding things that are true but counter-intuitive (S6). He calls "it has always been done that way" and "nobody has done it" poor reasons for or against anything (S3, paraphrased).
+**Why they use it:** He says analogy limits you to small variations on what exists, while physics has a record of finding things that are true but counter-intuitive (S6). He calls precedent (it has always been done that way) and lack of precedent (nobody has done it) poor reasons for or against anything (S3, paraphrased).
 
-**When they apply it:** When trying something new, or when an accepted claim ("batteries will always be expensive", "rockets cost what they cost") blocks an important goal (S12). He says explicitly that most of life must run on analogy because first-principles reasoning takes too much mental effort to use for everything (S6).
+**When they apply it:** When trying something new, or when an accepted claim, for example that batteries will always be expensive, blocks an important goal (S12). He says explicitly that most of life must run on analogy because first-principles reasoning takes too much mental effort to use for everything (S6).
 
 **What information they consider:** What a thing is physically made of, what those constituents cost, what the laws of physics allow, and what has actually been measured (S12, S48). Opinions and precedent are treated as inputs to check, not as facts.
 
@@ -53,7 +53,7 @@ Figures marked "self-reported" come from Musk or his companies and were not inde
 
 **What it is:** Work out what a product would cost if you paid only for its raw constituents and the unavoidable processing. Treat that as the floor and the ratio of today's price to the floor as a measure of how much waste, complexity or margin sits in between. Isaacson reports that Musk calls this ratio the "idiot index" (S54, search level).
 
-**Why they use it:** It turns "that is just what it costs" into a number that can be attacked. If materials are a small share of the price, the rest is design and process, which can be changed (S48, S12).
+**Why they use it:** It turns an accepted price into a number that can be attacked. If materials are a small share of the price, the rest is design and process, which can be changed (S48, S12).
 
 **When they apply it:** Before entering an industry, when a supplier quotes a price, and when choosing between materials or designs (S10, S49).
 
@@ -73,7 +73,7 @@ Figures marked "self-reported" come from Musk or his companies and were not inde
 
 ## P3 — Question every requirement and attach a name to it
 
-**Evidence:** Strong · **Sources:** S1, S11, S46, S10
+**Evidence:** Strong · **Sources:** S1, S11, S46, S10, S55
 
 **What it is:** Before designing anything, challenge the requirements themselves and reduce their number. In his words, requirements are always wrong to some degree, whoever wrote them (S1, paraphrased). In the version printed in his biography, every requirement must come with the name of the person who set it, never a department (S11).
 
@@ -121,7 +121,7 @@ Figures marked "self-reported" come from Musk or his companies and were not inde
 
 ## P5 — Keep the order: make it work, simplify, then speed up, automate last
 
-**Evidence:** Strong · **Sources:** S1, S11, S50, S18, S2, S46
+**Evidence:** Strong · **Sources:** S1, S11, S50, S18, S2, S46, S51
 
 **What it is:** The sequence matters as much as the steps. Question requirements, delete, simplify or optimise, accelerate, and automate only at the end (S1). More generally, "you first try to make it work, and then you make it efficient" (S2).
 
@@ -169,7 +169,7 @@ Figures marked "self-reported" come from Musk or his companies and were not inde
 
 ## P7 — Compress the schedule and iterate on real hardware
 
-**Evidence:** Strong for the behaviour; contested for results · **Sources:** S15, S8, S9, S16, S42, S41, S2
+**Evidence:** Strong for the behaviour; contested for results · **Sources:** S15, S8, S9, S16, S42, S41, S2, S10, S22
 
 **What it is:** Set very short schedules, build, test in real conditions, accept visible failures, fix, and repeat. His stated rule: "If a schedule is long, it's wrong. If it's tight, it's right." (S15)
 
@@ -241,7 +241,7 @@ Figures marked "self-reported" come from Musk or his companies and were not inde
 
 ## P10 — Talent density and direct communication over headcount and hierarchy
 
-**Evidence:** Moderate · **Sources:** S15, S10, S11, S52, S45, S26
+**Evidence:** Moderate · **Sources:** S15, S10, S11, S52, S45, S26, S39
 
 **What it is:** Hard technical problems are solved by a small number of very capable people, not by adding staff, and information should move directly between the people who need it.
 
@@ -265,7 +265,7 @@ Figures marked "self-reported" come from Musk or his companies and were not inde
 
 ## P11 — Assume the design is wrong and seek negative feedback
 
-**Evidence:** Moderate · **Sources:** S6, S13, S15, S3, S11, S50, S16
+**Evidence:** Moderate · **Sources:** S6, S13, S15, S3, S11, S50, S16, S22, S26, S33
 
 **What it is:** Treat every design and plan as flawed to some degree, look actively for the flaws, and say so when you were wrong.
 

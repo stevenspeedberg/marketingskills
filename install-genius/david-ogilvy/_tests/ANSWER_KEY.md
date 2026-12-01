@@ -71,7 +71,7 @@ A note on problem statements: two background details in the briefs are inferred,
 **Reasoning, where documented**
 
 - The remit was to convince Americans that the 75% price cut after local bottling was not a cut in quality (S19, READ, citing the company history). A visibly authentic British figure answered that directly.
-- He believed the public is more interested in personalities than in corporations and that some clients can be projected as human symbols of their own products (S1, READ). In his words about another technique, the campaign "created" a celebrity instead of renting one (S3, READ).
+- He believed the public is more interested in personalities than in corporations and that some clients can be projected as human symbols of their own products (S1, READ). Wikipedia's account is that the agency created its own celebrities in place of hiring existing ones (S3, READ).
 - A coherent image held over a long period (P6, M7) and a picture with story appeal (P7, M6).
 
 **Outcome**

@@ -139,7 +139,7 @@ These are the ideas that recur across Voss's own writing between 2013 and 2026. 
 
 **Documented:** The title of his 2016 book and a constant theme since (S1, S49, S5).
 
-**Interpretation:** Read as "do not use the midpoint as a substitute for understanding", it is consistent with his practice. Read literally as "never concede", it is contradicted by his own cases.
+**Interpretation:** Read as a warning against using the midpoint as a substitute for understanding, it is consistent with his practice. Read literally as a ban on any concession, it is contradicted by his own cases.
 
 ## P6 — Negotiation is information gathering
 
@@ -185,7 +185,7 @@ These are the ideas that recur across Voss's own writing between 2013 and 2026. 
 
 **When it might not be appropriate:** One-off, low-value transactions with nothing to implement. The statistic he gives for unimplemented deals has no source (S41).
 
-**Documented:** The slogan moved from "yes is nothing without how" (2015) to "yes means nothing, how is everything" (2019) to not seeking yes at all (2024) (S33, S42, S6).
+**Documented:** The slogan moved from "yes is nothing without how" (2015) to "yes means nothing. How is everything" (2019) to not seeking yes at all (2024) (S33, S42, S6).
 
 **Interpretation:** This is the part of his teaching that fits contract and enterprise sales best, because it points at stakeholders and execution.
 
@@ -235,7 +235,7 @@ These are the ideas that recur across Voss's own writing between 2013 and 2026. 
 
 **Documented:** Stated in 2015, 2018, 2019 and 2023 (S26, S11, S10, S5).
 
-**Interpretation:** The durable part is "find the benchmark before you quote". The rule against going first is contested and should be treated as his preference.
+**Interpretation:** The durable part is finding the other side's benchmark before you quote. The rule against going first is contested and should be treated as his preference.
 
 ## P10 — Delivery carries the message
 
@@ -291,7 +291,7 @@ These are the ideas that recur across Voss's own writing between 2013 and 2026. 
 
 **What it is:** Needing the deal, hoping, and staying in endless contact are self-inflicted traps. Find out quickly whether the deal is alive for you. "It's not a sin to not get the deal. It's a sin to take a long time to not get the deal" (S46).
 
-**Why they use it:** He says every negotiation has a "favourite" and a "fool": the fool is used for price pressure or free information (S11, S46). Time spent there is taken from real opportunities (S14).
+**Why they use it:** He says every negotiation has a favourite and a fool: the fool is used for price pressure or free information (S11, S46). Time spent there is taken from real opportunities (S14).
 
 **When they apply it:** When a prospect keeps saying they are interested but does not decide; when pushed for a quick price; when the other side manipulates (S14, S11, S16).
 
@@ -305,6 +305,6 @@ These are the ideas that recur across Voss's own writing between 2013 and 2026. 
 
 **When it might not be appropriate:** A founder with one large prospect and no pipeline cannot simply assume abundance. Critics argue that knowing your alternatives is what makes walking away rational, so BATNA analysis supports this principle (S71). He gives two readings of procurement: being called by them means you are the favourite (S13), while early price pressure means you may be the fool (S11).
 
-**Documented:** The "favourite and fool" framing and the proof-of-life question appear from 2018 to 2025 (S11, S46, S14).
+**Documented:** The favourite-and-fool framing and the proof-of-life question appear from 2018 to 2025 (S11, S46, S14).
 
 **Interpretation:** His rejection of BATNA and his advice to walk away are in tension. A practical reading is: know your alternatives privately, but do not let fear of losing this deal run the conversation.

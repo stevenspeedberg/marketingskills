@@ -70,7 +70,7 @@ He acknowledges most of these himself. They are useful as a warning that the pri
 | "It takes 20 years to build a reputation and five minutes to ruin it." | Unverified. Wikiquote cites only a third party's 2005 book (S46). His documented statement on reputation is the memo to managers (S28). |
 | The "two lists" or "5/25" goal-setting exercise | Unverified. The published account says it came from his pilot through a third person (S48). We found no statement by Buffett. Do not present it as his method. |
 | "Chains of habit are too light to be felt until they are too heavy to be broken." | Not original to him; the idea is centuries older (S46). |
-| "Be fearful when others are greedy and greedy when others are fearful." | Genuine (S5). Often used as a timing rule; he offered it as a modest aim. |
+| The "fearful when others are greedy" line | Genuine. The 1986 letter says he tries "to be fearful when others are greedy and to be greedy only when others are fearful" (S5). Often used as a timing rule; he offered it as a modest aim. |
 | "Our favorite holding period is forever." | Genuine per Wikiquote, from the 1988 letter (S46), which we did not read. It was conditional on outstanding businesses with outstanding managers, and he sold many holdings. |
 | "Price is what you pay; value is what you get," the "20-slot punch card," the "too hard" pile, reading 500 pages a day | Unverified by us. Widely repeated; we did not find them in the text we read. |
 | The idea that he "never sells" or "never invests in technology" | False as stated; see the contradictions table. |

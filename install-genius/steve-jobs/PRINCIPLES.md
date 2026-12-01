@@ -151,7 +151,7 @@ These are the ideas that recur across his interviews, talks and documented decis
 
 **When they apply it:** When defining a new product or category. Much less when choosing among existing customers' needs.
 
-**What information they consider:** Whether everyone on the project wants one enough to pay for it (S10). Whether the team has "the discipline to think through" if many other people will want it too (S14). Direct contact with customers: at NeXT he spent time in the field with customers and used market-research figures to size a segment (S3); at Apple he read customers' emails daily (S18).
+**What information they consider:** Whether everyone on the project wants one enough to pay for it (S10). Whether the team has "the right discipline to think through" if many other people will want it too (S14). Direct contact with customers: at NeXT he spent time in the field with customers and used market-research figures to size a segment (S3); at Apple he read customers' emails daily (S18).
 
 **Which assumptions they challenge:** That asking customers what they want is the safe way to choose a product. That a founder's taste is mere bias.
 
