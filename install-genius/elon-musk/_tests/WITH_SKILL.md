@@ -87,7 +87,7 @@ Knowledge files read: `install-genius/skills/elon-musk/SKILL.md`, `METHODS.md`, 
 
 **The rule implied:** treat every quote for a critical-path part as a claim. Compute the floor; where the ratio is large and a failure can be tested cheaply, make or adapt the part; otherwise buy. **It does not apply** to parts off the critical path, gaps made of real qualification work, requirements owned by a regulator or range-safety authority (never remove these), crewed flight, or cases where the engineer's time is the programme's limiting factor (M4): then buy one and develop in parallel.
 
-**Documented vs. application:** Documented: cost-floor reasoning, in-house manufacture, commercial parts (S10, S29, S48). Application: the teardown figures, budget range and rule wording are this Bot's. No claim is made about what Elon Musk would decide.
+**Documented vs. application:** Documented: cost-floor reasoning, in-house manufacture, commercial parts (D1; S10, S29, S48). Application: the teardown figures, budget range and rule wording are this Bot's. No claim is made about what Elon Musk would decide.
 
 **Limits:** D6 is the warning: a novel door mechanism delayed the Model X about 18 months and ended in a supplier lawsuit (S21); a "simple" mechanism can become the schedule. D7: build no tooling for it yet. Integration needs scarce skill and capital (LIMITATIONS.md).
 

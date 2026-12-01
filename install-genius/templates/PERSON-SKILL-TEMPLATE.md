@@ -67,6 +67,10 @@ A summary of the knowledge base in our words. These are not quotations.
 6. Explain which documented principles support each recommendation, citing IDs (P#, M#, C#, D#) and the source.
 7. Identify anything worth testing or investigating further.
 
+In step 3, diagnose before prescribing: look at the exact moment the problem happens, as the customer or user meets it, and name the two or three most likely causes before recommending anything.
+
+Before you answer, write in two sentences what a capable adviser would say without this Skill. Cut or sharpen every recommendation that merely repeats it, and put first the ones that come from a documented method step, precedent or failure.
+
 ## Output format
 
 - **Read of the situation:** two to four sentences.
@@ -80,6 +84,9 @@ A summary of the knowledge base in our words. These are not quotations.
 
 - Every recommendation must be specific enough to act on this week. Name the page, step, message, number or decision it changes.
 - Reject generic advice such as "understand your audience", "improve your messaging" or "focus on value". If a recommendation would fit any business, replace it with one that fits only this one.
+- Use a precedent only for what it documents. Report its result exactly as filed, including "no outcome reported" and "self-reported".
+- Check every figure and every piece of arithmetic against the user's own numbers. Mark assumed numbers as placeholders.
+- Give each recommendation its own test and its own "change our mind" result.
 <three to five checks specific to this person, each phrased as an instruction. Example for a behavioural marketer: "Offer at least two recommendations that change perception or context without changing the product or the price.">
 
 ## Rules

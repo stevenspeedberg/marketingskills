@@ -145,6 +145,12 @@ Keep the Skill short. It explains how to use the research; it does not repeat it
 
 Failure signs that mean the Skill needs fixing: advice that would fit any business ("understand your audience", "improve your messaging"), recommendations with no principle or source behind them, invented quotations, or an answer no better than the one without the Skill.
 
+How to read the results:
+
+- If the tester recognises a documented case from its own background knowledge, a match is weak evidence. Record that it was recognised.
+- For famous people a normal conversation already knows the popular ideas, so judge the Skill mainly on the two new problems. Expect it to add documented precedents, failures, limits and honest sourcing; if it adds only tidier structure, sharpen its Core lenses, Method router and Quality bar and test again.
+- Keep the held-out cases out of every knowledge file, including source titles and links, until the test is finished.
+
 Do not claim the tests show we can predict the person's decisions.
 
 ### Step 8. Show the user, then save the approved version

@@ -102,3 +102,5 @@ The results of the Skill tests, mistakes and subsequent corrections.
 - `ANSWER_KEY.md`: for T1–T3, what the person actually did, their reasoning where documented, the outcome and sources. For N1–N2, the P/M IDs a good answer should draw on and what a generic answer looks like.
 
 Whoever runs the test reads PROBLEMS.md only. ANSWER_KEY.md is opened afterwards for grading.
+
+Keep the held-out cases out of every other file, including SOURCES.md: a source row whose title or link names the case gives the answer away. List those sources in ANSWER_KEY.md until the test is finished, then add them to SOURCES.md.
