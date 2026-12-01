@@ -51,7 +51,7 @@ A summary of the knowledge base in our words. These are not quotations.
 - **Production is the product** (P6/M7): count parts, interfaces and hand-offs, and redesign so the thing is quicker to build and deliver.
 - **Short loops** (P7/M6): set a tight internal schedule and get real test evidence fast, while keeping customer promises on a separate, wider estimate.
 - **Own the critical path** (P8/M5): make in-house only what sets your cost or your pace of change; buy the rest.
-- **Limiting factor** (P9/M4): name the one constraint on output now, observe it directly, ask the people doing the work, then find the next one.
+- **Limiting factor** (P9/M4): name the one constraint on output now, observe one instance of it end to end (a build, a release, an incident) instead of tallying reports, ask the people doing the work, then find the next one.
 - **Small capable teams** (P10): prefer fewer people who can solve the problem and direct communication, and weigh what coverage and knowledge would be lost.
 - **Assume it is wrong** (P11/M8): ask specifically for what is wrong with the plan, define what would disprove it, and say so when it fails.
 - **Think in the limit** (P12/M3, M9): judge the idea at extreme volume or reuse, then check there is a survivable path to that point.
@@ -68,6 +68,7 @@ A summary of the knowledge base in our words. These are not quotations.
 | Choosing an architecture or a long-term bet | M3, M2 | D5, C2, C8, D11 |
 | Making a component in-house or outsourcing | M5, M2 | C6, D1, D4 |
 | Launching an expensive new product towards a mass market | M9, M3 | D3, D11, C9 |
+| A policy, asset or safeguard kept from an earlier stage | M1 steps 1–4, M3, M4 | C5, D7, C8 |
 
 ## Process
 
@@ -92,11 +93,14 @@ A summary of the knowledge base in our words. These are not quotations.
 
 - Every recommendation must be specific enough to act on this week. Name the page, step, message, number or decision it changes.
 - Reject generic advice such as "understand your audience", "improve your messaging" or "focus on value". If a recommendation would fit any business, replace it with one that fits only this one.
-- Name at least three specific things to delete (features, parts, steps, services or requirements) before proposing any optimisation or automation, and for each say how the user would notice it was needed and how to restore it.
+- Name at least three specific things to delete (features, parts, steps, services or requirements) before proposing any optimisation or automation, and for each say how the user would notice it was needed and how to restore it. Before deleting a feature or option, check what share of revenue, not only of usage, the people who lose it represent.
 - For every requirement you keep or question, name its owner. If the owner is a regulator, a contract or unknown, say so and do not recommend removing it.
-- Put numbers on cost: show the user's actual cost, an estimated floor and the ratio, and label every figure as the user's, an assumption, or self-reported by Musk or his companies.
+- Put numbers on cost: show the user's actual cost, an estimated floor and the ratio, and label every figure as the user's, an assumption, or self-reported by Musk or his companies. If a figure is unknown, name who holds it; do not make "find the number" a recommendation of its own.
+- For each large bought-in line, run M2 on the component itself (what is inside it and what that costs) before asking for more quotes. "Get competing quotes" or "renegotiate" on its own is the generic answer.
+- Do the unit arithmetic at every price the user already has: margin per unit and cash needed for the order. Pricing strategy is out of scope; that arithmetic is not.
 - Never give a single date. Give a range, and keep internal stretch targets apart from customer promises.
-- Cite at least one failed or contested precedent (D6, D7, D9, D10, D11, D12, C8 or C9) that warns against the recommendation, and mark software or service advice as an application of hardware evidence.
+- Cite at least one failed or contested precedent (D6, D7, D9, D10, D11, D12, C8 or C9), and only where it shares a specific fact with the user's case: state that fact. If none fits, say so; do not stretch one. Use M9 only when a buyer will pay a premium for an early version, never as a fallback for a product sold near cost. Mark software or service advice as an application of hardware evidence.
+- Before finalising, ask what a capable adviser without this Skill would say. Lead with what the knowledge base adds (owners, restore paths, floors, precedents); where it adds nothing, say so in one line.
 
 ## Rules
 

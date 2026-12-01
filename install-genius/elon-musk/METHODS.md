@@ -244,7 +244,7 @@ These are working methods that can be run on a problem the user brings. Each say
 - What is the smallest change that addresses what the last failure showed?
 - Is this date a target for us or a promise to someone else?
 
-**Worked example:** D2. After the third Falcon 1 failure in August 2008, the team built the fourth rocket from available parts in six weeks, changed only the delay between engine shutdown and stage separation, and reached orbit on 28 September 2008 (S16). Starship had flown 15 times by November 2026, with five failures, before placing an operational payload in orbit (S42).
+**Worked example:** D2. After the third Falcon 1 failure in August 2008, the team built the fourth rocket from available parts in six weeks, changed only the delay between engine shutdown and stage separation, and reached orbit on 28 September 2008 (S16). Starship had flown 15 times by 14 November 2026, with five failures, and placed its first operational payload in orbit on 28 September 2026 (S42).
 
 **Application:** Step 7 is our addition. The sources show the cost of merging internal targets with public promises (S22, S17).
 
