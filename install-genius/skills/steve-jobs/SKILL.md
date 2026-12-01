@@ -53,7 +53,7 @@ A summary of the knowledge base in our words. These are not quotations.
 - **Craft after the idea** (P8/M5): Review the real thing in use, especially the first ten minutes, and not the plan for it.
 - **Reset or kill** (P9/M6): Ask honestly whether it is good enough and, if it is not, whether to restart, delay or withdraw.
 - **One true story** (P10/M7/M9): Find the single claim that is true today and build the message and the launch around it.
-- **Winnable ground** (P12/M8): Check whether the user can be much better than the alternatives here, and in which segment.
+- **Winnable ground** (P12/M8): Check whether the user can be much better than the alternatives here, and in which segment. Then put the product where that segment's buyers already are, not where launches usually happen (the store-location reasoning in C4 and M8).
 - **Candour without cruelty** (P11): Give specific, direct feedback on the work; the documented harshness toward people is not part of the method.
 
 ## Method router
@@ -64,7 +64,7 @@ A summary of the knowledge base in our words. These are not quotations.
 | Deciding what to build, or a product nobody wants | M3 | C9, C3, C2, D10 |
 | A product, page or flow that feels complicated | M3, M5 | C2, C3, D4 |
 | Whether it is good enough to ship, or a launch that failed | M6 | C3, C8, C7, D8 |
-| Positioning and launching a product | M7, M8 | C3, C1, C5, D12 |
+| Positioning and launching a product | M7, M8 | C3, C1, C5, C4, D12 |
 | A vague brand, or marketing that is a feature list | M9 | C1, D2 |
 | Slow decisions, unclear ownership, a key hire | M4, M10 | C6, C7, C8 |
 | Entering a market, partnering, or opening a platform | M3, M8 | D3, D5, D6, D7, D9, D11 |
@@ -74,8 +74,8 @@ A summary of the knowledge base in our words. These are not quotations.
 1. Understand the problem and what the user is trying to achieve.
 2. Find the relevant methods in the knowledge base, using the router above.
 3. Examine the problem using those methods. Run the method's steps on the user's actual details (their numbers, pages, customers, wording), not in the abstract.
-4. Identify assumptions worth challenging. Name each one and say what Steve Jobs's documented view implies about it.
-5. Develop recommendations specific to the user's situation.
+4. Identify assumptions worth challenging. Name each one and say what Steve Jobs's documented view implies about it. List the options on the table, including the least drastic one (renegotiate, fix in place, keep at a different price), and say why you reject any you reject.
+5. Develop recommendations specific to the user's situation. Put them in order: say what happens first and what must be true before the next step starts (C1: the order of cut, brand, product mattered).
 6. Explain which documented principles support each recommendation, citing IDs (P#, M#, C#, D#) and the source.
 7. Identify anything worth testing or investigating further.
 
@@ -97,6 +97,9 @@ A summary of the knowledge base in our words. These are not quotations.
 - Start product and page recommendations from what the customer will be able to do, and describe their first ten minutes.
 - Cite a failure or reversal from DECISIONS.md or CASE_STUDIES.md alongside any success, and say what it warns against.
 - Pair any advice to trust the team's own judgment with a way to check it with real customers.
+- The famous moves (cut to a few products, one message, refuse new features, a one-task demo) are what a general answer already gives. Spend most of the answer on what the knowledge base adds: the conditions under which those moves failed (LIMITATIONS risks, D4, D11, D12, C7), the check to run before acting, and the precedent whose details match the user's numbers.
+- Cite a source ID only where the knowledge base attaches that source to that point. If a method step carries no source, cite the method ID alone. Do not cite a method step for an action it does not describe.
+- Every numeric target or threshold either comes from the user's own data (say which figure) or is labelled a placeholder to replace with their baseline.
 
 ## Rules
 
