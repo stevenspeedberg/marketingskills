@@ -48,20 +48,21 @@ Rules, weights and percentages are lost when you close the page unless you save 
     { "name": "Hats", "percentOfTokens": 30, "traits": [ { "name": "Angel", "weight": 0 } ] }
   ],
   "rules": [
-    { "never": "Hats / Mushroom", "with": "Facial hair (over mouth) / Santa" },
-    { "never": "MakeUp Under Eyes / Kiss star", "with": "Accessories over eyes" }
+    { "never": "Hats / Mushroom", "with": "Facial hair (over mouth) / Santa beard" },
+    { "when": "Hats / Angel", "hide": "Mouth" }
   ]
 }
 ```
 
 - A rule side is `Layer`, `Layer / Trait` or `Layer / group Name`. Rules from the file are added to the ones found from folder names.
+- `never` / `with` keeps two traits off the same token. `when` / `hide` leaves the hidden trait out whenever the first one is there, so a hat that covers the mouth does not list a mouth nobody can see.
 - Anything the file mentions that is not in the art is skipped and listed under the Layers heading, so a typo does not break the import.
 - The `collection.json` from an export has the same format, so it works too.
 
 ## In the app
 
 - **Layers**: restack by dragging or with the arrows, rename layers and traits, set how often each layer appears, and give traits weights. The share of tokens each trait will get is shown next to its weight.
-- **Rules**: keep two layers, groups or single traits apart. A token never gets both sides of a rule.
+- **Rules**: *never with* keeps two layers, groups or single traits apart. *Hides* drops the covered trait from the token when the covering one is there. Hides rules run first, in the order listed.
 - **Preview**: click any trait to see it stacked, or shuffle.
 - **Collection**: name, size, image width, seed. The same art, order and seed always give the same collection.
 

@@ -178,7 +178,7 @@ body.px .tthumb img,body.px canvas.art{image-rendering:pixelated}
 .rules p{color:var(--muted);font-size:13px}
 .rule{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:13px}
 .rule select{min-width:0;max-width:320px;padding:6px 8px;border:1px solid var(--line);background:var(--surface)}
-.rule .nv{font:700 10px/1 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.rule select.verb{max-width:none;font:700 11px/1.2 var(--f-mono);letter-spacing:.04em;text-transform:uppercase;color:var(--ink-2)}
 
 /* proof */
 .stagewrap{padding:4px}
@@ -353,7 +353,7 @@ body.dragging .veil{display:flex}
       <div id="layersBody"></div>
       <div class="rules" id="rules">
         <h3>Rules</h3>
-        <p>Keep traits apart. A token never gets both sides of a rule.</p>
+        <p><b>Never with</b> keeps two traits off the same token. <b>Hides</b> leaves the second trait out whenever the first is there, like a helmet that covers hair.</p>
         <div id="ruleList"></div>
         <div class="row"><button class="btn sm" id="addRule" type="button">Add rule</button><button class="btn sm" id="saveSettings" type="button">Save settings</button></div>
         <p>Save settings writes your rules, weights, percentages and trait names to <code>traitstack.json</code>. Put that file in your ZIP, or drop it on the page with your art, and they load again.</p>
@@ -426,6 +426,7 @@ body.dragging .veil{display:flex}
       <ul>
         <li>Numbers at the start of folder names set the stacking order. The lowest number sits at the back.</li>
         <li>Folders that share a name and differ only in brackets, like <code>Hair (no hats)</code> and <code>Hair (hats yes)</code>, become one layer with two groups. A group called <code>no hats</code> gets a rule that keeps it away from the Hats layer.</li>
+        <li>Rules come in two kinds. <b>Never with</b> keeps two traits apart. <b>Hides</b> drops the covered trait from the token, so a hat that covers the mouth does not list a mouth nobody can see.</li>
         <li>End a file name with <code>#5</code> to give that trait a weight of 5. It then shows up five times as often as a trait with weight 1.</li>
         <li>Empty folders are kept as empty layers, ready for the art you add later.</li>
         <li>A <code>traitstack.json</code> next to your folders loads rules, weights, layer percentages and trait names with the ZIP. Press <b>Save settings</b> to make one.</li>
@@ -1161,7 +1162,7 @@ function applyImport(plans, fresh) {
     const L = find(r.layer), G = L && L.groups.find(g => squash(g.name) === squash(r.group)), q = singular(squash(r.target));
     const T = state.layers.find(X => X !== L && singular(squash(X.name)) === q);
     if (L && G && T && !state.rules.some(x => x.a.layer === L.id && x.a.gid === G.id && x.b.layer === T.id)) {
-      state.rules.push({id: uid(), a: {layer: L.id, gid: G.id, tid: 0}, b: {layer: T.id, gid: 0, tid: 0}});
+      state.rules.push({id: uid(), kind: 'never', a: {layer: L.id, gid: G.id, tid: 0}, b: {layer: T.id, gid: 0, tid: 0}});
       notes.push(`Rule added from the folder name: ${L.name} (${G.name}) never appears with ${T.name}.`);
     }
   }
@@ -1200,7 +1201,7 @@ function recipeObject(col) {
     image: {width: o.W, height: o.H, sourceWidth: state.canvas.w, sourceHeight: state.canvas.h, scaling: o.W === state.canvas.w ? 'none' : s.scaling},
     layersBackToFront: backToFront().filter(L => L.traits.length).map(L => ({name: L.name, percentOfTokens: L.chance, groupAttribute: L.groupAttr || undefined,
       groups: L.groups.length ? L.groups.map(g => ({name: g.name, weight: g.weight})) : undefined, traits: L.traits.map(t => ({name: t.name, weight: t.weight, group: groupName(t) || undefined, file: t.path || undefined}))})),
-    rules: state.rules.map(r => ({never: ruleLabel(r.a), with: ruleLabel(r.b)}))};
+    rules: state.rules.map(r => (r.kind === 'hides' ? {when: ruleLabel(r.a), hide: ruleLabel(r.b)} : {never: ruleLabel(r.a), with: ruleLabel(r.b)}))};
 }
 const findLayer = name => { const q = squash(String(name)); return state.layers.find(L => squash(L.name) === q) || null; };
 /* A rule side is "Layer", "Layer / Trait", "Layer / group Name" or {layer, group, trait}. */
@@ -1263,11 +1264,12 @@ function applyRecipe(r) {
   const same = (a, b) => a.layer === b.layer && a.gid === b.gid && a.tid === b.tid;
   for (const x of Array.isArray(r.rules) ? r.rules : []) {
     if (!x || typeof x !== 'object') continue;
-    const A = resolveSide(x.never !== undefined ? x.never : x.a), B = resolveSide(x.with !== undefined ? x.with : x.b);
+    const kind = x.hide !== undefined ? 'hides' : 'never';
+    const A = resolveSide(kind === 'hides' ? x.when : x.never !== undefined ? x.never : x.a), B = resolveSide(kind === 'hides' ? x.hide : x.with !== undefined ? x.with : x.b);
     if (A.miss || B.miss) { miss('rule: ' + (A.miss || B.miss)); continue; }
     if (A.sel.layer === B.sel.layer) { miss('rule: both sides are in one layer'); continue; }
-    if (state.rules.some(q => (same(q.a, A.sel) && same(q.b, B.sel)) || (same(q.a, B.sel) && same(q.b, A.sel)))) continue;
-    state.rules.push({id: uid(), a: A.sel, b: B.sel}); out.rules++;
+    if (state.rules.some(q => (q.kind === 'hides' ? 'hides' : 'never') === kind && ((same(q.a, A.sel) && same(q.b, B.sel)) || (kind === 'never' && same(q.a, B.sel) && same(q.b, A.sel))))) continue;
+    state.rules.push({id: uid(), kind, a: A.sel, b: B.sel}); out.rules++;
   }
   const st = state.settings, str = (v, n) => (typeof v === 'string' && v.trim() ? v.trim().slice(0, n) : null), int = (v, a, b) => (Number.isInteger(v) && v >= a && v <= b ? v : null);
   let v;
@@ -1393,6 +1395,7 @@ async function importSources(input, target) {
     if (ro) msg += ` Loaded ${recipe.path.split(/[\\/]/).pop()}.`;
     toast(msg, {ms: 12000});
     state.notes = target ? state.notes : res.notes;
+    if (ro && ro.chances) state.notes = state.notes.filter(n => !/ optional, so /.test(n));
     if (ro) recipeNotes(recipe, ro);
     renderNotes();
     errors.forEach(n => toast(n, {kind: 'err'}));
@@ -1600,7 +1603,7 @@ function loadSample() {
     state.layers.push(L);
   }
   const by = n => state.layers.find(L => L.name === n), tr = (L, n) => L.traits.find(t => t.name === n);
-  state.rules.push({id: uid(), a: {layer: by('Accessories').id, gid: 0, tid: tr(by('Accessories'), 'Headphones').id}, b: {layer: by('Head').id, gid: 0, tid: tr(by('Head'), 'Halo').id}});
+  state.rules.push({id: uid(), kind: 'never', a: {layer: by('Accessories').id, gid: 0, tid: tr(by('Accessories'), 'Headphones').id}, b: {layer: by('Head').id, gid: 0, tid: tr(by('Head'), 'Halo').id}});
   state.isSample = true;
   state.settings.name = 'Sample Collection'; state.settings.size = 100; state.settings.seed = 'traitstack';
   recomputeCanvas();
@@ -1895,16 +1898,20 @@ function ruleSelect(r, side) {
   return sel;
 }
 function renderRules() {
-  E.ruleList.replaceChildren(...state.rules.map(r => h('div', {class: 'rule', data: {rule: r.id}}, ruleSelect(r, 'a'), h('span', {class: 'nv', text: 'never with'}), ruleSelect(r, 'b'),
+  E.ruleList.replaceChildren(...state.rules.map(r => h('div', {class: 'rule', data: {rule: r.id}}, ruleSelect(r, 'a'),
+    h('select', {class: 'verb', id: `rule${r.id}k`, 'aria-label': 'What the rule does', data: {act: 'rulekind'}},
+      h('option', {value: 'never', text: 'never with', selected: r.kind !== 'hides'}), h('option', {value: 'hides', text: 'hides', selected: r.kind === 'hides'})),
+    ruleSelect(r, 'b'),
     h('button', {class: 'btn icon', type: 'button', title: 'Remove rule', 'aria-label': 'Remove rule', data: {act: 'rmrule'}}, icon('x')))));
   E.addRule.disabled = state.layers.filter(L => L.traits.length || L.groups.length).length < 2;
 }
 E.ruleList.addEventListener('change', e => {
   const el = e.target;
-  if (el.dataset.act !== 'rule') return;
-  const r = state.rules.find(x => x.id === +el.closest('[data-rule]').dataset.rule), p = el.value.split(':').map(Number);
+  if (el.dataset.act !== 'rule' && el.dataset.act !== 'rulekind') return;
+  const r = state.rules.find(x => x.id === +el.closest('[data-rule]').dataset.rule);
   if (!r) return;
-  r[el.dataset.side] = {layer: p[0], gid: p[1], tid: p[2]};
+  if (el.dataset.act === 'rulekind') r.kind = el.value === 'hides' ? 'hides' : 'never';
+  else { const p = el.value.split(':').map(Number); r[el.dataset.side] = {layer: p[0], gid: p[1], tid: p[2]}; }
   markStale(); updateGenUi();
 });
 E.ruleList.addEventListener('click', e => {
@@ -1924,7 +1931,7 @@ E.saveSettings.addEventListener('click', async () => {
 E.addRule.addEventListener('click', () => {
   const ls = state.layers.filter(L => L.traits.length || L.groups.length);
   if (ls.length < 2) return;
-  state.rules.push({id: uid(), a: {layer: ls[0].id, gid: 0, tid: 0}, b: {layer: ls[1].id, gid: 0, tid: 0}});
+  state.rules.push({id: uid(), kind: 'never', a: {layer: ls[0].id, gid: 0, tid: 0}, b: {layer: ls[1].id, gid: 0, tid: 0}});
   markStale(); renderRules(); updateGenUi();
 });
 
@@ -2109,16 +2116,20 @@ function buildSampler() {
   }
   const at = new Map(acts.map((a, i) => [a.L.id, i]));
   const test = s => t => (!s.gid || t.gid === s.gid) && (!s.tid || t.id === s.tid);
-  const rules = state.rules.filter(r => r.a.layer !== r.b.layer && at.has(r.a.layer) && at.has(r.b.layer)).map(r => [at.get(r.a.layer), test(r.a), at.get(r.b.layer), test(r.b)]);
-  const pick = rnd => acts.map(a => {
+  const rules = state.rules.filter(r => r.a.layer !== r.b.layer && at.has(r.a.layer) && at.has(r.b.layer));
+  const compile = r => [at.get(r.a.layer), test(r.a), at.get(r.b.layer), test(r.b)];
+  const never = rules.filter(r => r.kind !== 'hides').map(compile), hides = rules.filter(r => r.kind === 'hides').map(compile);
+  // a "hides" rule leaves the covered trait out of the token; the rules run in the order they are listed
+  const settle = p => { for (const r of hides) { const a = p[r[0]], b = p[r[2]]; if (a && b && r[1](a) && r[3](b)) p[r[2]] = null; } return p; };
+  const pick = rnd => settle(acts.map(a => {
     if (a.chance < 1 && rnd() >= a.chance) return null;
     const x = a.groups.length === 1 ? a.groups[0] : a.groups[bsearch(a.gcum, rnd() * a.gcum[a.gcum.length - 1])];
     return x.traits[bsearch(x.cum, rnd() * x.cum[x.cum.length - 1])];
-  });
-  const violates = p => { for (const r of rules) { const a = p[r[0]], b = p[r[2]]; if (a && b && r[1](a) && r[3](b)) return true; } return false; };
+  }));
+  const violates = p => { for (const r of never) { const a = p[r[0]], b = p[r[2]]; if (a && b && r[1](a) && r[3](b)) return true; } return false; };
   let total = acts.length ? 1n : 0n;
   for (const a of acts) total *= BigInt(a.n + (a.chance < 1 ? 1 : 0));
-  return {acts, rules, pick, violates, total};
+  return {acts, rules, pick, settle, violates, total};
 }
 const keyOf = p => p.map(t => (t ? t.id : 0)).join('.');
 function genFail(msg, warn) { E.genMsg.textContent = msg; E.genMsg.className = 'msg' + (warn ? ' warn' : ''); E.genMsg.hidden = false; }
@@ -2157,6 +2168,7 @@ function generate(quiet) {
       let v = i, w = 1;
       const p = new Array(opts.length);
       for (let j = 0; j < opts.length; j++) { const o = opts[j][v % opts[j].length]; v = Math.floor(v / opts[j].length); p[j] = o.t; w *= o.w; }
+      sm.settle(p);
       if (sm.violates(p)) continue;
       const k = keyOf(p);
       if (!seen.has(k)) cand.push({p, k, key: -Math.log(1 - rnd()) / w});
