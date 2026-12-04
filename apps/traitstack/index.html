@@ -2132,6 +2132,45 @@ function buildSampler() {
   return {acts, rules, pick, settle, violates, total};
 }
 const keyOf = p => p.map(t => (t ? t.id : 0)).join('.');
+/* Traits that no token uses. */
+function unusedTraits(acts, tokens) {
+  const used = new Set();
+  for (const tk of tokens) for (const t of tk.picks) if (t) used.add(t.id);
+  const out = [];
+  acts.forEach((a, i) => { for (const g of a.groups) for (const t of g.traits) if (!used.has(t.id)) out.push([i, t]); });
+  return out;
+}
+/* Chance alone can leave a rare trait out of a small collection. This swaps each missing trait into a token that can
+   take it: the result must still follow the rules, stay unique, and must not use up another trait's last appearance. */
+function coverAllTraits(sm, tokens, seen, rnd) {
+  let missing = unusedTraits(sm.acts, tokens);
+  if (!missing.length) return;
+  const cnt = new Map();
+  for (const tk of tokens) for (const t of tk.picks) if (t) cnt.set(t.id, (cnt.get(t.id) || 0) + 1);
+  const must = sm.acts.map(a => a.chance >= 1);
+  for (let pass = 0; pass < 3 && missing.length; pass++) {
+    for (const [i, t] of missing) {
+      if (cnt.get(t.id)) continue;
+      const start = Math.floor(rnd() * tokens.length);
+      for (let n = 0; n < tokens.length; n++) {
+        const tk = tokens[(start + n) % tokens.length], old = tk.picks;
+        if (old.some((x, j) => !x && must[j])) continue;            // something here is already hidden by a rule: leave it alone
+        if (old[i] && cnt.get(old[i].id) <= 1) continue;
+        const p = old.slice();
+        p[i] = t; sm.settle(p);
+        if (p[i] !== t || sm.violates(p)) continue;
+        if (old.some((x, j) => x && j !== i && !p[j] && cnt.get(x.id) <= 1)) continue;
+        const k = keyOf(p);
+        if (seen.has(k)) continue;
+        old.forEach((x, j) => { if (x && p[j] !== x) cnt.set(x.id, cnt.get(x.id) - 1); });
+        cnt.set(t.id, 1);
+        seen.delete(keyOf(old)); seen.add(k); tk.picks = p;
+        break;
+      }
+    }
+    missing = unusedTraits(sm.acts, tokens);
+  }
+}
 function genFail(msg, warn) { E.genMsg.textContent = msg; E.genMsg.className = 'msg' + (warn ? ' warn' : ''); E.genMsg.hidden = false; }
 
 function generate(quiet) {
@@ -2177,8 +2216,9 @@ function generate(quiet) {
     for (const c of cand) { if (tokens.length >= want) break; seen.add(c.k); tokens.push({picks: c.p}); }
   }
   if (!tokens.length) return genFail('No token fits these rules. Remove a rule or add traits.');
+  coverAllTraits(sm, tokens, seen, rnd);
   if (tokens.length < want) genFail(`Only ${count(tokens.length, 'unique token')} could be found with these weights and rules, so the collection stops there. Even out the weights, relax a rule or add traits to get more.`, true);
-  state.collection = {tokens, acts: sm.acts, index: new Map(sm.acts.map((a, i) => [a.L.id, i])), seen, sampler: sm, rnd, seed: s.seed, stale: false, id: ++state.epoch};
+  state.collection = {tokens, acts: sm.acts, index: new Map(sm.acts.map((a, i) => [a.L.id, i])), seen, sampler: sm, rnd, seed: s.seed, stale: false, id: ++state.epoch, unused: unusedTraits(sm.acts, tokens).map(x => x[1])};
   state.page = 0;
   hideReady();
   renderResults();
@@ -2231,7 +2271,9 @@ function renderResultsHead() {
   E.results.hidden = !col;
   if (!col) return;
   const o = outDims(), busy = !!state.exporting;
-  E.resSummary.textContent = `${count(col.tokens.length, 'token')}, all unique · ${fmt(o.W)} × ${fmt(o.H)} px PNG · seed ${col.seed}`;
+  const un = col.unused || [];
+  const cover = un.length ? `${count(un.length, 'trait')} not used (${un.slice(0, 3).map(t => t.name).join(', ')}${un.length > 3 ? '…' : ''})` : 'every trait used';
+  E.resSummary.textContent = `${count(col.tokens.length, 'token')}, all unique · ${cover} · ${fmt(o.W)} × ${fmt(o.H)} px PNG · seed ${col.seed}`;
   E.staleNote.hidden = !col.stale;
   E.dlZip.disabled = E.dlMeta.disabled = E.dlFolder.disabled = col.stale || busy;
   E.dlFolder.hidden = !(typeof window.showDirectoryPicker === 'function' && !framed);
@@ -2309,6 +2351,7 @@ E.tokReroll.addEventListener('click', () => {
     const k = keyOf(p);
     if (col.seen.has(k)) continue;
     col.seen.delete(keyOf(tok.picks)); col.seen.add(k); tok.picks = p;
+    col.unused = unusedTraits(col.acts, col.tokens).map(x => x[1]);
     hideReady(); renderResultsBody(); showToken(dlgIndex);
     const cell = E.gallery.querySelector(`.tok[data-i="${dlgIndex}"]`);
     if (cell) queueCell(cell);

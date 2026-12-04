@@ -58,6 +58,7 @@ Rules, weights and percentages are lost when you close the page unless you save 
 - `never` / `with` keeps two traits off the same token. `when` / `hide` leaves the hidden trait out whenever the first one is there, so a hat that covers the mouth does not list a mouth nobody can see.
 - Anything the file mentions that is not in the art is skipped and listed under the Layers heading, so a typo does not break the import.
 - The `collection.json` from an export has the same format, so it works too.
+- `name`, `tokens` and `seed` at the top level fill in the collection form, so a ZIP can open ready to generate the same set every time.
 
 ## In the app
 
@@ -65,6 +66,7 @@ Rules, weights and percentages are lost when you close the page unless you save 
 - **Rules**: *never with* keeps two layers, groups or single traits apart. *Hides* drops the covered trait from the token when the covering one is there. Hides rules run first, in the order listed.
 - **Preview**: click any trait to see it stacked, or shuffle.
 - **Collection**: name, size, image width, seed. The same art, order and seed always give the same collection.
+- **Every trait gets used**: when the collection is large enough, each trait appears at least once. The summary line says so, or says how many are left out when the collection is too small.
 
 ## What you download
 
